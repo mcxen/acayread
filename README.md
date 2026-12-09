@@ -32,7 +32,9 @@
 
 ### Chrome 应用商店
 
-商店条目审核通过后，可从 Chrome 应用商店搜索“镜月阅读”或“AcayRead”安装。
+版本 `1.0.0` 已于 2026-12-09 提交审核，审核通过后自动发布。发布后可在 Chrome 应用商店搜索“镜月阅读”或“AcayRead”安装。
+
+商品 ID：`eackflcfjpajmjbcmhjgeohoccemjgfn`
 
 ### 本地加载（开发版）
 

@@ -1,5 +1,17 @@
 # Chrome 应用商店提交清单
 
+## 提交记录
+
+| 日期 | 版本 | 商品 ID | 状态 | 自动发布 |
+| --- | --- | --- | --- | --- |
+| 2026-12-09 | 1.0.0 | `eackflcfjpajmjbcmhjgeohoccemjgfn` | 待审核 | 已开启 |
+
+> 审核通过后会自动发布。商店详情页在审核通过前不可公开访问。
+
+开发者账号：`shewhen666@gmail.com`  
+发布商：`AcayRead`  
+联系邮箱：`shewhen666@gmail.com`（已验证）
+
 ## 1. 上传包
 
 ```bash

@@ -24,6 +24,8 @@
       '<path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
     download:
       '<path d="M12 4v10m0 0 4-4m-4 4-4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 17v2h14v-2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>',
+    pin:
+      '<path d="M9 4h6l-1 5 4 3v2h-5v6l-1 1-1-1v-6H6v-2l4-3-1-5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" fill="none"/>',
     check:
       '<path d="m5 12 4 4L19 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'
   };
@@ -99,8 +101,10 @@
     .brand svg { color: var(--ar-accent); }
     .brand .site {
       font-size: 11px; font-weight: 500; color: var(--ar-muted);
-      border: 1px solid var(--ar-line); border-radius: 99px; padding: 2px 8px;
-      margin-left: 2px; letter-spacing: .02em;
+      border: 0; padding: 0; margin-left: 4px; letter-spacing: .02em;
+    }
+    .brand .site::before {
+      content: "·"; margin-right: 6px; opacity: .55;
     }
     .barTitle {
       flex: 1; min-width: 0; text-align: center; font-size: 13px;
@@ -123,6 +127,10 @@
     .tool.close:hover { background: color-mix(in srgb, #d9534f 14%, transparent); color: #c9433f; }
     .tool .label { display: none; }
     @media (min-width: 900px) { .tool .label { display: inline; } }
+    .settingsToggle {
+      font-family: var(--ar-font); font-size: 15px; font-weight: 650;
+      letter-spacing: -.02em;
+    }
 
     .scroll { overflow-y: auto; overflow-x: hidden; scroll-behavior: smooth; }
     .scroll::-webkit-scrollbar { width: 10px; }
@@ -160,6 +168,7 @@
     .kicker .sep { opacity: .45; }
     .title {
       margin: 0 0 18px;
+      font-family: var(--ar-title-font, var(--ar-font));
       font-size: clamp(28px, 4.2vw, 40px);
       line-height: 1.32; letter-spacing: -.012em; font-weight: 750;
       color: var(--ar-fg); text-wrap: balance;
@@ -352,10 +361,14 @@
       margin-bottom: 14px;
     }
     .railLabel::after { content: ""; flex: 1; height: 1px; background: var(--ar-line); }
+    .railAiBadge {
+      padding: 1px 5px; border-radius: 99px; background: var(--ar-accent);
+      color: var(--ar-bg); font-size: 8px; font-weight: 700; letter-spacing: .08em;
+    }
     .railTitle {
       margin: 0 0 9px; padding: 0;
       border: 0; background: none; text-align: left;
-      font-family: var(--ar-font); font-size: 17px; font-weight: 700;
+      font-family: var(--ar-title-font, var(--ar-font)); font-size: 17px; font-weight: 700;
       line-height: 1.5; letter-spacing: -.005em; color: var(--ar-fg);
       display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;
       overflow: hidden;
@@ -392,6 +405,23 @@
     .ov.hide-rail .rail { display: none; }
     .ov.hide-rail .stage { display: block; max-width: calc(var(--ar-width) + 68px); padding: 0 34px; }
     .ov.hide-rail .article { margin: 0 auto; }
+    .ov.pinned-settings .scroll { margin-right: 360px; }
+    .ov.pinned-settings .bar { padding-right: 378px; }
+    .ov.pinned-settings .rail { display: none; }
+    .ov.pinned-settings .stage {
+      display: block;
+      max-width: calc(var(--ar-width) + 68px);
+      padding: 0 28px;
+    }
+    .ov.pinned-settings .article { margin: 0 auto; }
+    .ov.pinned-settings .settings {
+      box-shadow: none;
+      border-left: 1px solid var(--ar-line);
+    }
+    .pinPanel.active {
+      color: var(--ar-accent);
+      background: var(--ar-card);
+    }
     .foot {
       margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--ar-line);
       display: flex; flex-wrap: wrap; gap: 6px 14px; justify-content: space-between;
@@ -429,6 +459,14 @@
       font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
       font-size: 14px; font-weight: 650; letter-spacing: .03em;
     }
+    .drawerHeadActions { display: flex; align-items: center; gap: 6px; }
+    .aiTocBtn { height: 28px; padding: 0 9px; font-size: 11px; }
+    .aiTocStatus {
+      margin: 0 0 12px; padding: 8px 10px; border-radius: 8px;
+      background: var(--ar-card); color: var(--ar-muted);
+      font-family: "PingFang SC", system-ui, sans-serif;
+      font-size: 11px; line-height: 1.6;
+    }
     .drawerBody { overflow-y: auto; padding: 6px 20px 40px; }
     .drawerBody::-webkit-scrollbar { width: 8px; }
     .drawerBody::-webkit-scrollbar-thumb { background: var(--ar-line); border-radius: 8px; }
@@ -450,6 +488,14 @@
       flex: 0 0 46px; text-align: right;
       font-family: "PingFang SC", system-ui, sans-serif;
       font-size: 11.5px; color: var(--ar-muted); font-variant-numeric: tabular-nums;
+    }
+    .themeName {
+      flex: 1; text-align: right; font-size: 12px; font-weight: 600;
+      color: var(--ar-fg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .aiTocState {
+      flex: 1; text-align: right; font-size: 11.5px; font-weight: 600;
+      color: var(--ar-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     }
     .row input[type="range"] { flex: 1; min-width: 0; accent-color: var(--ar-accent); height: 22px; }
     .row select {
@@ -625,6 +671,8 @@
       .stage { display: block; max-width: calc(var(--ar-width) + 68px); padding: 0 28px; }
       .article { max-width: var(--ar-width); margin: 0 auto; padding: 48px 0 100px; }
       .rail { display: none; }
+      .ov.pinned-settings .scroll { margin-right: 0; }
+      .ov.pinned-settings .bar { padding-right: 8px; }
     }
 
     @media (max-width: 760px) {
@@ -662,11 +710,7 @@
           <div class="barTitle"></div>
           <div class="tools">
             <button class="tool" data-act="toc" title="目录">${icon("toc")}<span class="label">目录</span></button>
-            <button class="tool" data-act="font-down" title="减小字号">A−</button>
-            <button class="tool" data-act="font-up" title="增大字号">A+</button>
-            <button class="tool" data-act="layout" title="切换单栏 / 双栏书籍版式">${icon("layout")}</button>
-            <button class="tool" data-act="theme" title="切换主题">${icon("theme")}</button>
-            <button class="tool" data-act="settings" title="阅读设置">${icon("settings")}<span class="label">设置</span></button>
+            <button class="tool settingsToggle" data-act="settings" title="阅读设置">Aa</button>
             <button class="tool" data-act="export" title="导出">${icon("export")}</button>
             <button class="tool close" data-act="close" title="退出阅读模式（Esc）">${icon("close")}</button>
           </div>
@@ -696,7 +740,7 @@
             </article>
             <aside class="rail" aria-label="文章导航">
               <div class="railInner">
-                <div class="railLabel">目录</div>
+                <div class="railLabel">目录 <span class="railAiBadge" hidden>AI</span></div>
                 <button class="railTitle" data-act="scroll-top"></button>
                 <div class="railMeta"></div>
                 <nav class="railNav"></nav>
@@ -712,10 +756,10 @@
         <div class="scrim"></div>
 
         <aside class="drawer right settings" aria-label="阅读设置">
-          <div class="drawerHead"><b>阅读设置</b><button class="tool" data-act="close-panel" title="关闭">${icon("close", 17)}</button></div>
+          <div class="drawerHead"><b>阅读设置</b><span class="drawerHeadActions"><button class="tool pinPanel" data-act="pin-panel" title="固定面板">${icon("pin", 17)}</button><button class="tool" data-act="close-panel" title="关闭">${icon("close", 17)}</button></span></div>
           <div class="drawerBody">
             <section class="group">
-              <h4>主题</h4>
+              <h4>背景与主题</h4>
               <div class="themes">
                 ${ACAY.THEMES.map(
                   (theme) =>
@@ -765,6 +809,21 @@
               <p class="hint">导出内容只在本机生成，不上传任何数据。</p>
             </section>
             <section class="group">
+              <h4>界面定制</h4>
+              <div class="row"><span>当前主题</span><b class="themeName">内置主题</b></div>
+              <button class="btn" data-act="studio">打开 Theme Studio</button>
+              <p class="hint">导入 AI 生成的主题 JSON / CSS，或复制提示词让 AI 为你设计界面。</p>
+            </section>
+            <section class="group">
+              <h4>AI 目录</h4>
+              <div class="row"><span>目录状态</span><b class="aiTocState">本地目录</b></div>
+              <div class="btnRow">
+                <button class="btn" data-act="ai-toc">AI 生成目录</button>
+                <button class="btn" data-act="ai-settings">AI 设置</button>
+              </div>
+              <p class="hint">需在设置页配置 OpenAI 兼容接口；失败时自动保留本地目录。</p>
+            </section>
+            <section class="group">
               <button class="btn danger" data-act="reset-all">恢复默认阅读设置</button>
               <p class="hint">快捷键：Esc 退出 · T 换主题 · +/− 调字号 · [ 目录</p>
             </section>
@@ -772,8 +831,8 @@
         </aside>
 
         <aside class="drawer left toc" aria-label="目录">
-          <div class="drawerHead"><b>文章目录</b><button class="tool" data-act="close-panel" title="关闭">${icon("close", 17)}</button></div>
-          <div class="drawerBody"><ul class="tocList"></ul></div>
+          <div class="drawerHead"><b>文章目录</b><span class="drawerHeadActions"><button class="btn aiTocBtn" data-act="ai-toc">AI 生成</button><button class="tool" data-act="close-panel" title="关闭">${icon("close", 17)}</button></span></div>
+          <div class="drawerBody"><p class="aiTocStatus" hidden></p><ul class="tocList"></ul></div>
         </aside>
 
         <div class="exportMenu">
@@ -814,6 +873,15 @@
   const state = {
     open: false,
     prefs: null,
+    theme: null,
+    themeLoaded: false,
+    aiConfig: null,
+    aiCache: null,
+    aiPending: false,
+    aiBlocks: [],
+    tocMode: "local",
+    customSheet: null,
+    customStyleEl: null,
     host: null,
     shadow: null,
     ov: null,
@@ -864,6 +932,8 @@
     document.documentElement.appendChild(host);
     state.host = host;
     state.shadow = shadow;
+    state.customSheet = null;
+    state.customStyleEl = null;
     state.ov = shadow.querySelector(".ov");
     bindUI();
   }
@@ -887,11 +957,28 @@
   }
 
   function openReader() {
-    if (!state.prefs) {
-      ACAY.readPrefs().then((prefs) => {
-        state.prefs = prefs;
-        openReader();
-      });
+    if (!state.prefs || !state.themeLoaded || !state.aiConfig) {
+      Promise.all([
+        ACAY.readPrefs().catch(() => ACAY.normalizePrefs(ACAY.DEFAULTS)),
+        ACAY.readActiveTheme().catch(() => null),
+        typeof ACAY.readAiConfig === "function"
+          ? ACAY.readAiConfig().catch(() => ({ enabled: false, auto: false }))
+          : Promise.resolve({ enabled: false, auto: false })
+      ])
+        .then(([prefs, theme, aiConfig]) => {
+          state.prefs = prefs;
+          state.theme = theme;
+          state.themeLoaded = true;
+          state.aiConfig = aiConfig;
+          openReader();
+        })
+        .catch(() => {
+          state.prefs = state.prefs || ACAY.normalizePrefs(ACAY.DEFAULTS);
+          state.theme = state.theme || null;
+          state.aiConfig = state.aiConfig || { enabled: false, auto: false };
+          state.themeLoaded = true;
+          openReader();
+        });
       return false;
     }
     const article = extractCurrent();
@@ -910,7 +997,8 @@
     let sanitized;
     try {
       sanitized = ACAY.sanitize(article.source, {
-        baseUrl: article.canonical || location.href
+        baseUrl: article.canonical || location.href,
+        aggressive: article.site === "generic"
       });
     } catch (error) {
       console.warn("[AcayRead] sanitize failed", error);
@@ -971,13 +1059,17 @@
     renderAppendix();
     buildNavigation();
     applyPrefs();
+    applyCustomCss();
+    updateThemeLabel();
     syncControls();
     el(".scroll").scrollTop = 0;
     state.ov.classList.remove("is-hidden");
     state.open = true;
     updateProgress();
+    if (state.prefs.panelPinned) openPanel("settings");
     document.addEventListener("keydown", onKeyDown, true);
     setTimeout(() => el(".scroll").focus?.(), 0);
+    setTimeout(() => maybeGenerateAiToc(), 250);
     return true;
   }
 
@@ -1008,6 +1100,8 @@
     state.sanitized = null;
     state.images = [];
     state.toc = [];
+    state.customSheet = null;
+    state.customStyleEl = null;
   }
 
   function renderSummary() {
@@ -1128,13 +1222,18 @@
   }
 
   function buildNavigation() {
-    const items = detectTocItems();
+    renderNavigation(detectTocItems(), false);
+  }
+
+  function renderNavigation(items, isAi) {
+    const aiMode = Boolean(isAi);
     items.forEach((item, index) => {
       if (!item.el.id) item.el.id = `acay-sec-${index + 1}`;
     });
 
     const list = el(".tocList");
     list.innerHTML = "";
+    if (!items.length && aiMode) return false;
     if (!items.length) {
       const empty = document.createElement("li");
       empty.className = "tocEmpty";
@@ -1159,7 +1258,7 @@
     const railNav = el(".railNav");
     railNav.innerHTML = "";
     let railItems = items;
-    if (!items.length) {
+    if (!items.length && !aiMode) {
       railItems = [
         { text: "文章开头", top: true },
         { text: "正文", el: state.content.querySelector("p") || state.content },
@@ -1170,6 +1269,7 @@
       });
     }
     state.toc = railItems;
+    state.tocMode = aiMode ? "ai" : "local";
     railItems.forEach((item) => {
       const link = document.createElement("a");
       link.href = item.top ? "#" : `#${item.el.id}`;
@@ -1188,12 +1288,154 @@
       ".railMeta",
       `${state.stats.chars.toLocaleString("zh-CN")} 字 · 约 ${state.stats.minutes} 分钟 · ${state.images.length} 张图片`
     );
+    const badge = el(".railAiBadge");
+    if (badge) badge.hidden = !aiMode;
+    setText(".aiTocState", aiMode ? "AI 目录" : "本地目录");
     const button = el('[data-act="toc"]');
     if (!items.length) {
       button.style.display = "none";
     } else {
       button.style.display = "";
     }
+    return true;
+  }
+
+  function setAiTocStatus(text, tone) {
+    const node = el(".aiTocStatus");
+    if (!node) return;
+    node.hidden = !text;
+    node.textContent = text || "";
+    node.style.color = tone === "error" ? "#c0453f" : "";
+    setText(".aiTocState", tone === "error" ? "AI 生成失败" : text ? "AI 目录" : "本地目录");
+  }
+
+  function collectAiBlocks() {
+    const blocks = [];
+    state.content
+      .querySelectorAll("p,h2,h3,h4,blockquote")
+      .forEach((element) => {
+        if (element.querySelector("img,table,pre")) return;
+        const text = ACAY.utils.textOf(element);
+        if (text.length < 10) return;
+        if (blocks.length >= 100) return;
+        const index = blocks.length;
+        element.setAttribute("data-acay-ai-index", String(index));
+        blocks.push({
+          i: index,
+          tag: element.tagName.toLowerCase(),
+          text: text.slice(0, 220)
+        });
+      });
+    return blocks;
+  }
+
+  function requestAiToc(article) {
+    return new Promise((resolve) => {
+      try {
+        chrome.runtime.sendMessage(
+          { type: "ACAYREAD_AI_TOC", article },
+          (response) => {
+            if (chrome.runtime.lastError) {
+              resolve({ ok: false, error: "runtime" });
+              return;
+            }
+            resolve(response || { ok: false, error: "empty-response" });
+          }
+        );
+      } catch (error) {
+        resolve({ ok: false, error: "runtime" });
+      }
+    });
+  }
+
+  function applyAiSections(sections, model, cached) {
+    if (!state.content || !state.article) return false;
+    if (!state.content.querySelector("[data-acay-ai-index]")) {
+      collectAiBlocks();
+    }
+    const items = [];
+    sections.forEach((section) => {
+      const target = state.content.querySelector(
+        `[data-acay-ai-index="${section.index}"]`
+      );
+      if (!target) return;
+      if (items.some((item) => item.el === target)) return;
+      items.push({
+        el: target,
+        level: section.level,
+        text: section.title,
+        ai: true
+      });
+    });
+    if (items.length < 2) return false;
+    const rendered = renderNavigation(items, true);
+    if (!rendered) return false;
+    state.aiCache = {
+      url: location.href,
+      sections,
+      model: model || ""
+    };
+    setAiTocStatus(
+      `${cached ? "AI 目录（缓存）" : "AI 目录"}${model ? ` · ${model}` : ""}`
+    );
+    return true;
+  }
+
+  async function generateAiToc(manual) {
+    if (state.aiPending) return;
+    if (!state.aiConfig || !state.aiConfig.enabled) {
+      if (manual) toast("请先在设置页启用 AI 目录");
+      setAiTocStatus("AI 目录未启用，当前使用本地目录");
+      return;
+    }
+    const blocks = collectAiBlocks();
+    if (blocks.length < 2) {
+      setAiTocStatus("正文段落太少，保留本地目录");
+      return;
+    }
+    state.aiPending = true;
+    state.aiBlocks = blocks;
+    setAiTocStatus("AI 正在读取正文并生成目录…");
+    if (manual) toast("AI 正在生成目录…");
+    const result = await requestAiToc({
+      title: state.article.title,
+      description: state.article.description,
+      blocks
+    });
+    state.aiPending = false;
+    if (!state.open || !state.content) return;
+    if (result.ok && applyAiSections(result.sections, result.model, false)) {
+      if (manual) toast("AI 目录已生成");
+      return;
+    }
+    const errors = {
+      permission: "需要授权 API 域名，请到设置页保存并授权",
+      timeout: "AI 请求超时",
+      network: "网络请求失败",
+      http: `接口返回错误${result.status ? `（HTTP ${result.status}）` : ""}`,
+      parse: "AI 返回的目录格式无法解析",
+      disabled: "AI 目录未启用",
+      "empty-article": "正文为空",
+      runtime: "扩展后台未响应"
+    };
+    setAiTocStatus(
+      `AI 目录生成失败，已保留本地目录${errors[result.error] ? ` · ${errors[result.error]}` : ""}`,
+      "error"
+    );
+    if (manual) toast("AI 目录生成失败，已保留本地目录");
+  }
+
+  function maybeGenerateAiToc() {
+    if (!state.aiConfig || !state.aiConfig.enabled) return;
+    if (!state.aiConfig.auto) {
+      setAiTocStatus("AI 目录已启用，可点击“AI 生成目录”");
+      return;
+    }
+    if (state.aiCache && state.aiCache.url === location.href) {
+      applyAiSections(state.aiCache.sections, state.aiCache.model, true);
+      return;
+    }
+    generateAiToc(false);
   }
 
   function scrollToTocItem(item) {
@@ -1233,6 +1475,25 @@
     );
     ov.style.setProperty("--ar-radius", `${prefs.imageRadius}px`);
 
+    const tokens = (state.theme && state.theme.tokens) || {};
+    const tokenVars = {
+      bg: "--ar-bg",
+      fg: "--ar-fg",
+      muted: "--ar-muted",
+      line: "--ar-line",
+      card: "--ar-card",
+      accent: "--ar-accent",
+      fontBody: "--ar-font",
+      fontTitle: "--ar-title-font"
+    };
+    Object.keys(tokenVars).forEach((key) => {
+      if (tokens[key]) {
+        ov.style.setProperty(tokenVars[key], tokens[key]);
+      } else if (key === "fontTitle") {
+        ov.style.removeProperty("--ar-title-font");
+      }
+    });
+
     const filters = [];
     if (prefs.imageBrightness !== 100) filters.push(`brightness(${prefs.imageBrightness}%)`);
     if (prefs.imageContrast !== 100) filters.push(`contrast(${prefs.imageContrast}%)`);
@@ -1267,6 +1528,46 @@
       });
     }
     shadowThemeButtons();
+  }
+
+  function ensureCustomStyle() {
+    if (!state.shadow) return null;
+    if (state.customSheet || state.customStyleEl) {
+      return state.customSheet || state.customStyleEl;
+    }
+    try {
+      if ("adoptedStyleSheets" in state.shadow && typeof CSSStyleSheet === "function") {
+        const sheet = new CSSStyleSheet();
+        state.shadow.adoptedStyleSheets = [
+          ...state.shadow.adoptedStyleSheets,
+          sheet
+        ];
+        state.customSheet = sheet;
+        return sheet;
+      }
+    } catch (error) {
+      /* fall through to a style element */
+    }
+    const style = document.createElement("style");
+    style.setAttribute("data-acay-custom", "true");
+    state.shadow.appendChild(style);
+    state.customStyleEl = style;
+    return style;
+  }
+
+  function applyCustomCss() {
+    if (!state.shadow) return;
+    const target = ensureCustomStyle();
+    if (!target) return;
+    const css = state.theme ? ACAY.sanitizeThemeCss(state.theme.css) : "";
+    if ("replaceSync" in target) target.replaceSync(css);
+    else target.textContent = css;
+  }
+
+  function updateThemeLabel() {
+    if (!state.ov) return;
+    const label = state.theme ? state.theme.name : "内置主题";
+    setText(".themeName", label);
   }
 
   function shadowThemeButtons() {
@@ -1344,17 +1645,37 @@
   }
 
   function openPanel(name) {
+    if (name !== "settings" && state.prefs && state.prefs.panelPinned) {
+      updatePref("panelPinned", false);
+    }
     closePanel();
     const panel = el(`.drawer.${name}`);
     if (!panel) return;
     panel.classList.add("open");
-    el(".scrim").classList.add("show");
+    const pinned = name === "settings" && state.prefs && state.prefs.panelPinned;
+    if (pinned) {
+      state.ov.classList.add("pinned-settings");
+      el(".scrim").classList.remove("show");
+    } else {
+      el(".scrim").classList.add("show");
+    }
+    updatePinButton();
   }
 
   function closePanel() {
     if (!state.ov) return;
     state.ov.querySelectorAll(".drawer.open").forEach((panel) => panel.classList.remove("open"));
     el(".scrim")?.classList.remove("show");
+    state.ov.classList.remove("pinned-settings");
+    updatePinButton();
+  }
+
+  function updatePinButton() {
+    const button = el('[data-act="pin-panel"]');
+    if (!button) return;
+    const pinned = Boolean(state.prefs && state.prefs.panelPinned);
+    button.classList.toggle("active", pinned);
+    button.title = pinned ? "取消固定" : "固定面板";
   }
 
   function toggleExportMenu(force) {
@@ -1369,6 +1690,12 @@
       if (el(".lightbox")?.classList.contains("open")) {
         closeLightbox();
       } else if (state.ov.querySelector(".drawer.open")) {
+        if (
+          el(".drawer.settings")?.classList.contains("open") &&
+          state.prefs.panelPinned
+        ) {
+          updatePref("panelPinned", false);
+        }
         closePanel();
       } else if (el(".exportMenu")?.classList.contains("open")) {
         toggleExportMenu(false);
@@ -1647,16 +1974,46 @@
         break;
       case "settings":
         toggleExportMenu(false);
-        el(".drawer.settings").classList.contains("open")
-          ? closePanel()
-          : openPanel("settings");
+        if (el(".drawer.settings").classList.contains("open")) {
+          if (state.prefs.panelPinned) updatePref("panelPinned", false);
+          closePanel();
+        } else {
+          openPanel("settings");
+        }
         break;
+      case "pin-panel": {
+        const next = !state.prefs.panelPinned;
+        updatePref("panelPinned", next);
+        if (next) {
+          el(".drawer.settings").classList.add("open");
+          state.ov.classList.add("pinned-settings");
+          el(".scrim").classList.remove("show");
+        } else {
+          state.ov.classList.remove("pinned-settings");
+          el(".scrim").classList.add("show");
+        }
+        updatePinButton();
+        toast(next ? "已固定设置面板" : "已取消固定");
+        break;
+      }
       case "theme":
         cycleTheme(1);
         break;
       case "layout":
         updatePref("layout", state.prefs.layout === "book" ? "single" : "book");
         toast(state.prefs.layout === "book" ? "已切换为双栏书籍版式" : "已切换为单栏版式");
+        break;
+      case "studio":
+        chrome.runtime.sendMessage({ type: "ACAYREAD_OPEN_STUDIO" });
+        toast("已打开 Theme Studio");
+        break;
+      case "ai-toc":
+        closePanel();
+        generateAiToc(true);
+        break;
+      case "ai-settings":
+        chrome.runtime.sendMessage({ type: "ACAYREAD_OPEN_AI" });
+        toast("已打开 AI 目录设置");
         break;
       case "scroll-top":
         el(".scroll").scrollTo({ top: 0, behavior: "smooth" });
@@ -1671,6 +2028,12 @@
         toggleExportMenu();
         break;
       case "close-panel":
+        if (
+          el(".drawer.settings")?.classList.contains("open") &&
+          state.prefs.panelPinned
+        ) {
+          updatePref("panelPinned", false);
+        }
         closePanel();
         break;
       case "copy-md":
@@ -1831,6 +2194,7 @@
   state.toggle = toggle;
   state.openReader = openReader;
   state.closeReader = closeReader;
+  state.generateAiToc = generateAiToc;
   state.getState = () => ({
     open: state.open,
     site: state.article ? state.article.site : "",
@@ -1839,6 +2203,35 @@
     stats: state.stats || null
   });
   window.__ACAY_READER__ = state;
+
+  if (chrome.storage && chrome.storage.onChanged) {
+    chrome.storage.onChanged.addListener((changes, area) => {
+      if (area !== "local") return;
+      if (changes[ACAY.THEME_STORAGE.active]) {
+        state.theme = changes[ACAY.THEME_STORAGE.active].newValue
+          ? ACAY.normalizeTheme(changes[ACAY.THEME_STORAGE.active].newValue)
+          : null;
+        state.themeLoaded = true;
+        if (state.open) {
+          applyPrefs();
+          applyCustomCss();
+          updateThemeLabel();
+        }
+      }
+      if (changes[ACAY.AI_STORAGE_KEY]) {
+        state.aiConfig = ACAY.normalizeAiConfig(
+          changes[ACAY.AI_STORAGE_KEY].newValue
+        );
+        if (state.open) {
+          setAiTocStatus(
+            state.aiConfig.enabled
+              ? "AI 目录已启用，可点击“AI 生成目录”"
+              : "AI 目录已关闭，当前使用本地目录"
+          );
+        }
+      }
+    });
+  }
 
   const messageHandler = (message, sender, sendResponse) => {
     if (!message || !message.type) return undefined;

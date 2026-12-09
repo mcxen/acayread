@@ -158,3 +158,118 @@ test("counts Chinese text and clamps preference values", () => {
   assert.equal(prefs.imageEnhance, "none");
   assert.equal(prefs.indent, true);
 });
+
+test("merges split sibling content and removes related link blocks", () => {
+  const html = `<!doctype html><html><head><title>分栏文章 - 示例站</title></head><body>
+    <nav><a href="/">首页</a><a href="/hot">热门</a><a href="/about">关于</a></nav>
+    <main id="main">
+      <article class="post-content">
+        <h1>分栏文章</h1>
+        <p>第一段正文。很多博客会把正文拆成两个相邻的容器，并在中间插入广告或推荐模块。这里放足够多的文字，让第一段能够被正文评分器识别为有效内容。</p>
+        <p>第二段正文继续补充内容，讨论阅读模式如何合并被拆分的文章主体，避免只提取到前半部分而丢失后半部分。</p>
+      </article>
+      <article class="post-content">
+        <p>这是被拆到第二个容器的后半部分正文。两个容器拥有相同的 class，因此应当被视为同一篇文章的兄弟节点并合并。</p>
+        <p>最后一段继续提供信息，确保合并后的文章长度和段落数量都达到提取阈值，同时验证正文顺序没有被破坏。</p>
+      </article>
+      <div class="related-links"><p><a href="/a">相关文章一</a></p><p><a href="/b">相关文章二</a></p></div>
+    </main>
+    <footer>网站页脚</footer>
+  </body></html>`;
+  const dom = createDom(html, "https://example.com/split");
+  const { window } = dom;
+  const article = window.ACAY.extract(window.document);
+  assert.ok(article);
+  assert.equal(article.site, "generic");
+  const clean = window.ACAY.sanitize(article.source, {
+    baseUrl: article.canonical,
+    aggressive: true
+  });
+  const text = clean.textContent;
+  assert.match(text, /第一段正文/);
+  assert.match(text, /被拆到第二个容器/);
+  assert.match(text, /最后一段继续提供信息/);
+  assert.doesNotMatch(text, /相关文章一/);
+  assert.doesNotMatch(text, /网站页脚/);
+});
+
+test("extracts a short article that does not reach the old length threshold", () => {
+  const html = `<!doctype html><html><head>
+    <title>短文 - 示例站</title>
+    <meta property="og:title" content="一篇很短的随笔">
+    <link rel="canonical" href="/essay/1">
+  </head><body>
+    <nav><a href="/">首页</a><a href="/archive">归档</a></nav>
+    <article class="post">
+      <h1>一篇很短的随笔</h1>
+      <p>这是一篇很短的随笔，正文只有一两段。旧的提取阈值可能会把它误判为无效内容，新的评分器应当仍能识别出文章主体并保留完整文字。</p>
+      <p>第二段补充一点细节：短文章也值得被认真排版，不能因为字数少就回退到整页 HTML，更不能把导航和页脚一起带进来。</p>
+    </article>
+    <footer>版权所有</footer>
+  </body></html>`;
+  const dom = createDom(html, "https://example.com/essay/1");
+  const { window } = dom;
+  const article = window.ACAY.extract(window.document);
+  assert.ok(article);
+  assert.equal(article.title, "一篇很短的随笔");
+  assert.equal(article.canonical, "https://example.com/essay/1");
+  const clean = window.ACAY.sanitize(article.source, {
+    baseUrl: article.canonical,
+    aggressive: true
+  });
+  assert.match(clean.textContent, /短文章也值得被认真排版/);
+  assert.doesNotMatch(clean.textContent, /版权所有/);
+});
+
+test("resolves lazy images and srcset while dropping tracking pixels", () => {
+  const html = `<!doctype html><html><head><title>图片文章</title></head><body>
+    <article class="post">
+      <h1>图片文章</h1>
+      <p>这是一段足够长的正文，用于让提取器选择文章容器。图片处理需要支持 data-src、srcset 与 picture source，同时移除一像素追踪图片。</p>
+      <p>第二段继续补充正文内容，确保文章长度超过一百二十个字符，并让评分器稳定地选中这个 article 容器而不是整页 body。</p>
+      <img data-src="https://example.com/lazy.jpg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==">
+      <img width="1" height="1" src="https://example.com/tracker.gif">
+      <picture><source srcset="https://example.com/small.jpg 1x, https://example.com/large.jpg 2x"><img src="https://example.com/fallback.jpg"></picture>
+    </article>
+  </body></html>`;
+  const dom = createDom(html, "https://example.com/photos");
+  const { window } = dom;
+  const article = window.ACAY.extract(window.document);
+  const clean = window.ACAY.sanitize(article.source, {
+    baseUrl: article.canonical,
+    aggressive: true
+  });
+  const sources = [...clean.querySelectorAll("img")].map((img) =>
+    img.getAttribute("src")
+  );
+  assert.ok(sources.includes("https://example.com/lazy.jpg"));
+  assert.ok(sources.includes("https://example.com/large.jpg"));
+  assert.ok(!sources.some((src) => src.includes("tracker")));
+  assert.ok(!sources.some((src) => src.startsWith("data:image/gif")));
+});
+
+test("drops hidden blocks and comment sections during aggressive cleaning", () => {
+  const html = `<!doctype html><html><head><title>净化测试</title></head><body>
+    <article class="post">
+      <h1>净化测试</h1>
+      <p>正文第一段包含足够多的文字，用来验证条件清理逻辑。阅读模式应当保留这一段，同时移除隐藏区块、评论区和高链接密度的导航。</p>
+      <p>正文第二段继续补充内容，让文章达到提取阈值，并让净化器有足够的上下文判断哪些节点属于正文。</p>
+      <div style="display:none">这段隐藏文字不应出现</div>
+      <div aria-hidden="true">这段 aria-hidden 文字不应出现</div>
+      <div class="comment-section"><p>评论区里的文字不应出现在阅读模式中。</p></div>
+      <div class="link-nav"><a href="/1">链接一</a><a href="/2">链接二</a><a href="/3">链接三</a></div>
+    </article>
+  </body></html>`;
+  const dom = createDom(html, "https://example.com/clean");
+  const { window } = dom;
+  const article = window.ACAY.extract(window.document);
+  const clean = window.ACAY.sanitize(article.source, {
+    baseUrl: article.canonical,
+    aggressive: true
+  });
+  assert.match(clean.textContent, /正文第一段/);
+  assert.doesNotMatch(clean.textContent, /隐藏文字/);
+  assert.doesNotMatch(clean.textContent, /aria-hidden/);
+  assert.doesNotMatch(clean.textContent, /评论区里的文字/);
+  assert.doesNotMatch(clean.textContent, /链接一/);
+});

@@ -19,6 +19,25 @@ const browser = await puppeteer.launch({
 
 function stubChrome() {
   const store = {};
+  const localStore = {
+    acayActiveTheme: {
+      name: "夜航",
+      version: 1,
+      tokens: {
+        bg: "#101418",
+        fg: "#e8e6e1",
+        muted: "#9aa1ad",
+        line: "#2a2f38",
+        card: "#171b22",
+        accent: "#d0a85c",
+        fontBody: '"PingFang SC", "Microsoft YaHei", sans-serif',
+        fontTitle: "Georgia, serif"
+      },
+      css: ".title { letter-spacing: -.02em; }\n.content p { border-left: 2px solid rgba(208,168,92,.35); padding-left: 12px; }"
+    },
+    acayThemeLibrary: []
+  };
+  localStore.acayThemeLibrary = [localStore.acayActiveTheme];
   const defaults = {
     theme: "paper",
     layout: "book",
@@ -83,6 +102,19 @@ function stubChrome() {
           Object.assign(store, patch);
           if (callback) callback();
         }
+      },
+      local: {
+        get(keys, callback) {
+          const result = {};
+          keys.forEach((key) => {
+            if (key in localStore) result[key] = localStore[key];
+          });
+          callback(result);
+        },
+        set(patch, callback) {
+          Object.assign(localStore, patch);
+          if (callback) callback();
+        }
       }
     }
   };
@@ -136,6 +168,20 @@ try {
   await new Promise((resolve) => setTimeout(resolve, 300));
   await options.screenshot({
     path: path.join(artifacts, "options-single-1280x900.png")
+  });
+  await options.evaluate(() => {
+    document.getElementById("studio").scrollIntoView({ block: "start" });
+  });
+  await new Promise((resolve) => setTimeout(resolve, 500));
+  await options.screenshot({
+    path: path.join(artifacts, "options-studio-1280x900.png")
+  });
+  await options.evaluate(() => {
+    document.getElementById("ai").scrollIntoView({ block: "start" });
+  });
+  await new Promise((resolve) => setTimeout(resolve, 400));
+  await options.screenshot({
+    path: path.join(artifacts, "options-ai-1280x900.png")
   });
 
   const tile = await browser.newPage();

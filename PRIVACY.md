@@ -5,14 +5,15 @@
 
 ## 1. 我们收集什么
 
-**本扩展不收集、不上传、不出售、不共享任何个人数据。**
+**本扩展不收集、不出售、不共享任何个人数据。默认不上传任何网页内容。**
 
 具体而言：
 
 - 不要求注册账号，不收集姓名、邮箱、电话、地址或支付信息。
 - 不收集浏览历史、搜索记录、剪贴板、键盘输入或位置数据。
 - 不包含统计 SDK、广告 SDK、远程日志、崩溃上报或用户画像。
-- 不将网页正文、图片、导出文件或阅读偏好发送到任何服务器。
+- 默认不将网页正文、图片、导出文件或阅读偏好发送到任何服务器。
+- 只有你主动开启“AI 目录”并配置接口后，才会将生成目录所需的标题、摘要和正文段落发送到**你指定的 API 地址**；详见第 2.1 节。
 
 ## 2. 页面内容如何处理
 
@@ -27,6 +28,18 @@
 
 **本扩展不会在后台持续读取网页，也不会读取你未主动操作的标签页。** 这通过 Chrome 的 `activeTab` 权限实现：只有你明确触发扩展时，当前标签页的访问权才临时授予扩展。
 
+### 2.1 可选的 AI 目录
+
+AI 目录默认关闭。只有同时满足以下条件时，扩展才会发起外部请求：
+
+1. 你在设置页主动开启“启用 AI 目录”；
+2. 你填写并保存了一个 OpenAI 兼容的 API 地址；
+3. 你点击“AI 生成目录”，或开启了“打开文章后自动生成”。
+
+请求内容仅包括：文章标题、可选的页面摘要、正文段落列表（默认最多约 12,000 字符），以及用于生成目录的指令。请求会直接发送到你配置的 API 地址；该地址由你选择，不由 AcayRead 运营。对应服务的隐私政策与数据保留规则适用于该请求。
+
+API Key 保存在本机 `chrome.storage.local`，只用于向你填写的 API 地址发起请求。我们不会把 API Key 发送到任何 AcayRead 服务器。
+
 ## 3. 保存了哪些数据
 
 本扩展使用 `chrome.storage.sync` 保存你的阅读偏好，例如：
@@ -35,6 +48,8 @@
 - 段距、字距、缩进、对齐；
 - 图片宽度、圆角、亮度、对比度；
 - 单栏 / 双栏版式与目录、附录开关。
+- 可选的 AI 接口地址、模型与 API Key（仅保存在本机 `chrome.storage.local`）。
+- 本地主题库与 Theme Studio 的主题 tokens / CSS（仅保存在本机）。
 
 这些偏好不包含网页内容，也不包含可识别个人身份的信息。若你登录了 Chrome 并开启同步，这些偏好会通过 Google 的 Chrome 同步服务在你的设备间同步；该同步由 Google 按照其隐私政策处理，本扩展无法访问同步账户信息。
 
@@ -54,7 +69,9 @@
 
 ## 5. 第三方服务
 
-本扩展不集成任何第三方分析、广告、CDN 或 API。阅读器只加载原网页中已经存在的图片与链接。
+本扩展不集成任何第三方分析、广告或 CDN。阅读器只加载原网页中已经存在的图片与链接。
+
+唯一的可选第三方请求是第 2.1 节描述的 AI 目录：请求发往你自行配置的 API 地址。若你不开启该功能，扩展不会发起任何 AI 请求。
 
 当你点击正文中的外部链接、或在灯箱中下载图片时，请求会直接发往对应网站，适用该网站自己的隐私政策。
 
@@ -81,9 +98,11 @@
 
 # AcayRead Privacy Policy (English)
 
-AcayRead is a local reading-mode extension for Chrome. **It does not collect, transmit, sell, or share any personal data.**
+AcayRead is a local reading-mode extension for Chrome. **It does not collect, sell, or share personal data, and by default it does not transmit page content.**
 
-When you explicitly invoke the extension (toolbar click, context menu, or keyboard shortcut), it temporarily reads the current tab's DOM to extract the article, remove clutter, and render a reader overlay. This processing happens entirely in your browser. No page content, images, exports, or preferences are sent to any server.
+When you explicitly invoke the extension (toolbar click, context menu, or keyboard shortcut), it temporarily reads the current tab's DOM to extract the article, remove clutter, and render a reader overlay. This processing happens in your browser. No page content, images, exports, or preferences are sent to AcayRead servers.
+
+If you enable the optional AI outline feature, the article title, optional description, and selected paragraphs (up to about 12,000 characters) are sent directly to the OpenAI-compatible endpoint you configure. The API key is stored locally. If you do not enable this feature, no AI request is made.
 
 Reading preferences (theme, typography, layout) are stored with `chrome.storage.sync`. If Chrome Sync is enabled, Google syncs those preferences under its own privacy policy. The extension never accesses your Google account information.
 

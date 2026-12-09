@@ -15,8 +15,11 @@
 - **四种主题**：纸白、米黄、护眼绿、深色。
 - **图片统一排版**：统一最大宽度、最大高度、圆角、阴影；批量调整亮度、对比度和增强预设；点击进入灯箱，可缩放、切换、单张下载或批量下载全文图片。
 - **文章导航**：有语义标题时生成目录；没有标题时自动识别编号 / 加粗小节；微信叙事文则提供“开头 / 正文 / 附录”快速定位。
+- **AI 目录（可选）**：配置自己的 OpenAI 兼容接口，自动读取正文生成小节导航；失败时自动回退本地目录。
+- **界面定制**：Theme Studio 支持导入 / 导出主题 JSON 与受控 CSS，内置 AI 提示词与完整示例预览。
+- **右侧固定面板**：字号、背景主题、版式与图片设置收进右侧面板，可固定展开，正文自动让位。
 - **导出**：复制 Markdown、下载 Markdown、下载独立 HTML、打印 / 存为 PDF、复制原文链接。
-- **本地优先**：无账号、无统计、无远程代码，所有解析与导出都在浏览器内完成。
+- **本地优先**：无账号、无统计、无远程代码；默认不上传任何内容，AI 目录仅在用户主动配置并开启后请求其指定接口。
 
 ## 截图
 
@@ -32,7 +35,7 @@
 
 ### Chrome 应用商店
 
-版本 `1.0.0` 已于 2026-12-09 提交审核，审核通过后自动发布。发布后可在 Chrome 应用商店搜索“镜月阅读”或“AcayRead”安装。
+版本 `1.0.0` 已于 2026-12-09 提交审核，审核通过后自动发布。`1.1.0` 已在本地完成（AI 目录、Theme Studio、通用提取升级），待 `1.0.0` 审核结束后再提交。
 
 商品 ID：`eackflcfjpajmjbcmhjgeohoccemjgfn`
 
@@ -63,11 +66,12 @@
 
 ## 技术架构
 
-- **Manifest V3**，无宿主权限：仅使用 `activeTab`，用户点击图标 / 右键菜单 / 快捷键时才临时读取当前页。
-- **按需注入**：`chrome.scripting.executeScript` 注入 `prefs.js`、`extract.js`、`reader.js`，不常驻任何网页。
+- **Manifest V3**：使用 `activeTab` 按需读取当前页；只有用户配置 AI 接口时，才请求对应的可选域名权限。
+- **按需注入**：`chrome.scripting.executeScript` 注入 `prefs.js`、`theme.js`、`ai.js`、`extract.js`、`reader.js`，不常驻任何网页。
 - **Shadow DOM**：阅读器 UI 与页面样式完全隔离，构造式样式表规避页面 CSP。
-- **提取器**：站点适配器 + 通用候选容器评分（正文长度、段落数、链接密度、语义标签），清理脚本、事件属性、危险 URL、广告与导航节点。
-- **图片管线**：解析 `data-src` / `src`，统一到阅读宽度，CSS 滤镜批量增强，灯箱本地查看。
+- **提取器**：参考 Mozilla Readability、Postlight Parser、Trafilatura 的公开思路，使用标签权重、正负 class/id、链接密度、祖先评分、兄弟节点合并与条件清理。
+- **图片管线**：解析 `data-src` / `srcset` / `<picture>`，过滤追踪像素，统一到阅读宽度，CSS 滤镜批量增强，灯箱本地查看。
+- **AI 目录**：后台 Service Worker 发起请求，正文块带索引发送，返回的小节按索引映射回 DOM；密钥只存本机。
 - **导出**：本地生成 Markdown / 独立 HTML，`chrome.downloads` 保存；不经过服务器。
 
 ### 目录结构
@@ -108,7 +112,7 @@ npx @puppeteer/browsers install chrome@stable
 
 ## 隐私
 
-镜月阅读不收集、不上传、不出售任何用户数据。页面内容只在当前标签页内处理，阅读偏好通过 `chrome.storage.sync` 保存在你的 Chrome 同步空间。
+镜月阅读不收集、不出售任何用户数据。默认情况下页面内容只在当前标签页内处理，阅读偏好通过 `chrome.storage.sync` 保存。只有你主动启用 AI 目录并配置接口后，标题、摘要和正文段落才会发送到你指定的 API；API Key 仅保存在本机 `chrome.storage.local`。
 
 完整政策：[PRIVACY.md](PRIVACY.md) · 在线版：<https://b.xpai.uk/acayread/privacy.html>
 
@@ -117,12 +121,13 @@ npx @puppeteer/browsers install chrome@stable
 - [商店文案（中文）](store/listing-zh-CN.md)
 - [权限说明](store/permissions.md)
 - [提交清单与审核备注](store/SUBMISSION.md)
+- [设计规则](DESIGN.md)
 
 ## Roadmap
 
 - 更多站点适配器（知乎、少数派、Substack、Medium）
 - 阅读位置记忆与跨设备续读
-- 自定义 CSS 与字体上传
+- 更多 AI 辅助（摘要、术语解释），保持本地开关与明确授权
 - 选中文字高亮 / 笔记（本地）
 
 ## License

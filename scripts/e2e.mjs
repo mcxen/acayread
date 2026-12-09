@@ -37,6 +37,17 @@ try {
       runtime: {
         onMessage: { addListener(fn) { window.__acayListener = fn; } },
         sendMessage(message, callback) {
+          if (message && message.type === "ACAYREAD_AI_TOC") {
+            if (callback) callback({
+              ok: true,
+              model: "mock-model",
+              sections: [
+                { title: "开篇", level: 2, index: 0 },
+                { title: "正文", level: 2, index: 6 }
+              ]
+            });
+            return;
+          }
           if (callback) callback({ ok: true });
         },
         getURL(path) { return path; }
@@ -52,6 +63,8 @@ try {
 
   for (const file of [
     "src/shared/prefs.js",
+    "src/shared/theme.js",
+    "src/shared/ai.js",
     "src/content/extract.js",
     "src/content/reader.js"
   ]) {
@@ -112,7 +125,7 @@ try {
 
   await page.evaluate(() => {
     const shadow = document.getElementById("acayread-host").shadowRoot;
-    shadow.querySelector('[data-act="layout"]').click();
+    shadow.querySelector('[data-layout="single"]').click();
   });
   await new Promise((resolve) => setTimeout(resolve, 500));
   const single = await page.evaluate(() => {
@@ -130,7 +143,7 @@ try {
   });
   await page.evaluate(() => {
     const shadow = document.getElementById("acayread-host").shadowRoot;
-    shadow.querySelector('[data-act="layout"]').click();
+    shadow.querySelector('[data-layout="book"]').click();
   });
   await new Promise((resolve) => setTimeout(resolve, 2400));
 
@@ -145,10 +158,27 @@ try {
   });
   await page.evaluate(() => {
     const shadow = document.getElementById("acayread-host").shadowRoot;
+    shadow.querySelector('[data-act="pin-panel"]').click();
+  });
+  await new Promise((resolve) => setTimeout(resolve, 2400));
+  const pinned = await page.evaluate(() => {
+    const shadow = document.getElementById("acayread-host").shadowRoot;
+    return {
+      pinned: shadow.querySelector(".ov").classList.contains("pinned-settings"),
+      scrollMargin: getComputedStyle(shadow.querySelector(".scroll")).marginRight,
+      railVisible: getComputedStyle(shadow.querySelector(".rail")).display !== "none",
+      pinActive: shadow.querySelector('[data-act="pin-panel"]').classList.contains("active")
+    };
+  });
+  console.log("PINNED", pinned);
+  await page.screenshot({
+    path: path.join(output, "reader-pinned-settings-1280x800.png"),
+    clip: { x: 0, y: 0, width: 1280, height: 800 }
+  });
+  await page.evaluate(() => {
+    const shadow = document.getElementById("acayread-host").shadowRoot;
+    shadow.querySelector('.themeBtn[data-theme-id="dark"]').click();
     shadow.querySelector('[data-act="close-panel"]').click();
-    shadow.querySelector('[data-act="theme"]').click();
-    shadow.querySelector('[data-act="theme"]').click();
-    shadow.querySelector('[data-act="theme"]').click();
   });
   await new Promise((resolve) => setTimeout(resolve, 600));
   await page.screenshot({
@@ -194,6 +224,94 @@ try {
   const closed = await page.evaluate(() => !document.getElementById("acayread-host"));
   console.log("CLOSED", closed);
 
+  await page.evaluate(() => {
+    const reader = window.__ACAY_READER__;
+    reader.theme = {
+      name: "夜航",
+      version: 1,
+      tokens: {
+        bg: "#101418",
+        fg: "#e8e6e1",
+        muted: "#9aa1ad",
+        line: "#2a2f38",
+        card: "#171b22",
+        accent: "#d0a85c",
+        fontTitle: "Georgia, serif"
+      },
+      css: ".title { letter-spacing: 4px; } .content p { border-left: 2px solid #d0a85c; padding-left: 10px; }"
+    };
+    reader.themeLoaded = true;
+    reader.openReader();
+  });
+  await new Promise((resolve) => setTimeout(resolve, 700));
+  const customTheme = await page.evaluate(() => {
+    const shadow = document.getElementById("acayread-host").shadowRoot;
+    return {
+      themeName: shadow.querySelector(".themeName")?.textContent,
+      bg: getComputedStyle(shadow.querySelector(".ov")).backgroundColor,
+      titleSpacing: getComputedStyle(shadow.querySelector(".title")).letterSpacing,
+      paragraphBorder: getComputedStyle(
+        shadow.querySelector(".content p")
+      ).borderLeftWidth,
+      customSheets: shadow.adoptedStyleSheets.length,
+      sanitizer: typeof window.ACAY.sanitizeThemeCss,
+      themeCss: window.__ACAY_READER__.theme?.css,
+      customSheet: Boolean(window.__ACAY_READER__.customSheet)
+    };
+  });
+  console.log("CUSTOM_THEME", customTheme);
+  await page.screenshot({
+    path: path.join(output, "reader-custom-theme-1280x800.png"),
+    clip: { x: 0, y: 0, width: 1280, height: 800 }
+  });
+  console.log(
+    "AI_PRE",
+    await page.evaluate(() => ({
+      open: window.__ACAY_READER__.open,
+      content: Boolean(window.__ACAY_READER__.content),
+      shadow: Boolean(window.__ACAY_READER__.shadow),
+      host: Boolean(document.getElementById("acayread-host"))
+    }))
+  );
+  await page.evaluate(async () => {
+    const reader = window.__ACAY_READER__;
+    reader.aiConfig = {
+      enabled: true,
+      auto: false,
+      endpoint: "https://example.com/v1/chat/completions",
+      model: "mock-model"
+    };
+    await reader.generateAiToc(true);
+  });
+  await new Promise((resolve) => setTimeout(resolve, 600));
+  const aiToc = await page.evaluate(() => {
+    const shadow = document.getElementById("acayread-host").shadowRoot;
+    return {
+      badgeHidden: shadow.querySelector(".railAiBadge").hidden,
+      state: shadow.querySelector(".aiTocState").textContent,
+      pending: window.__ACAY_READER__.aiPending,
+      blockCount: window.__ACAY_READER__.aiBlocks.length,
+      links: [...shadow.querySelectorAll(".railNav a")].map((a) => a.textContent)
+    };
+  });
+  console.log("AI_TOC", aiToc);
+  await page.screenshot({
+    path: path.join(output, "reader-ai-toc-1280x800.png"),
+    clip: { x: 0, y: 0, width: 1280, height: 800 }
+  });
+  await page.evaluate(() => window.__ACAY_READER__.closeReader());
+
+  if (
+    customTheme.bg !== "rgb(16, 20, 24)" ||
+    customTheme.titleSpacing !== "4px" ||
+    !pinned.pinned ||
+    !pinned.pinActive ||
+    pinned.scrollMargin !== "360px" ||
+    aiToc.badgeHidden ||
+    !aiToc.links.includes("开篇")
+  ) {
+    process.exitCode = 1;
+  }
   if (!opened.open || closed !== true) process.exitCode = 1;
 } finally {
   await browser.close();

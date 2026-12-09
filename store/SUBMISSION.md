@@ -5,8 +5,18 @@
 | 日期 | 版本 | 商品 ID | 状态 | 自动发布 |
 | --- | --- | --- | --- | --- |
 | 2026-12-09 | 1.0.0 | `eackflcfjpajmjbcmhjgeohoccemjgfn` | 待审核 | 已开启 |
+| 2026-12-09 | 1.1.0 | `eackflcfjpajmjbcmhjgeohoccemjgfn` | 本地完成，待 1.0.0 审核结束后提交 | — |
 
 > 审核通过后会自动发布。商店详情页在审核通过前不可公开访问。
+
+## 1.1.0 提交前补充
+
+- 构建包：`dist/acayread-1.1.0.zip`，SHA256 `399d56820c3e9799a966d8111b058c02f4c2fb07be834a42b799ef10cc75df16`。
+- 新增可选 `optional_host_permissions`：`https://*/*`、`http://*/*`，仅用于用户配置的 AI 接口。
+- 新增 AI 目录：默认关闭；开启后标题、摘要与正文段落（默认最多约 12,000 字符）发送到用户指定的 API，不经过开发者服务器。
+- 新增 Theme Studio：主题 JSON + 受控 CSS 保存在本机 `chrome.storage.local`。
+- 提交时隐私权规范需勾选“网站内容”，并说明仅用于用户主动启用的 AI 目录；仍需勾选三项 Limited Use 声明。
+- 权限理由需补充 `optional_host_permissions` 的用途。
 
 开发者账号：`shewhen666@gmail.com`  
 发布商：`AcayRead`  

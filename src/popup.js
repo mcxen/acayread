@@ -15,7 +15,8 @@
     notice: document.getElementById("notice"),
     version: document.getElementById("version"),
     openOptions: document.getElementById("openOptions"),
-    optionsLink: document.getElementById("optionsLink")
+    optionsLink: document.getElementById("optionsLink"),
+    studioLink: document.getElementById("studioLink")
   };
 
   const state = {
@@ -178,6 +179,11 @@
   els.fontPlus.addEventListener("click", () => adjustFont(1));
   els.openOptions.addEventListener("click", () => chrome.runtime.openOptionsPage());
   els.optionsLink.addEventListener("click", () => chrome.runtime.openOptionsPage());
+  els.studioLink.addEventListener("click", () => {
+    chrome.tabs.create({
+      url: chrome.runtime.getURL("src/options.html#studio")
+    });
+  });
 
   load().catch((error) => {
     console.warn("[AcayRead] popup failed", error);

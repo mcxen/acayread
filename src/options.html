@@ -33,6 +33,8 @@
           <a href="#appearance" class="active">主题与排版</a>
           <a href="#images">图片阅读</a>
           <a href="#behavior">阅读行为</a>
+          <a href="#ai">AI 目录</a>
+          <a href="#studio">界面定制</a>
           <a href="#privacy">隐私与权限</a>
           <a href="#about">关于</a>
         </nav>
@@ -46,17 +48,12 @@
       <main class="main">
         <header class="hero">
           <div>
-            <p class="eyebrow">READING, REFINED</p>
-            <h1>让每一次长阅读，<br />都像翻开一本安静的书。</h1>
+            <h1>让长阅读安静下来。</h1>
             <p class="lede">
-              镜月阅读会提取网页正文，去掉广告、二维码与无关浮层，再用你喜欢的字号、行距和图片宽度重新排版。
-              所有处理都在本机完成。
+              提取正文，去掉广告和无关浮层，再用适合中文的字号、行距与图片宽度重新排版。所有处理都在本机完成。
             </p>
           </div>
-          <div class="heroBadge">
-            <span>微信文章已适配</span>
-            <small>mp.weixin.qq.com</small>
-          </div>
+          <p class="heroNote">已适配微信公众号文章 <span>mp.weixin.qq.com</span></p>
         </header>
 
         <div class="content">
@@ -217,6 +214,210 @@
               </p>
             </section>
 
+            <section class="panel" id="ai">
+              <div class="panelHead">
+                <h2>AI 目录</h2>
+                <p>
+                  用你自己配置的 OpenAI 兼容接口，为长文生成更准确的小节导航。
+                  默认关闭，只有你主动开启后才会发送正文。
+                </p>
+              </div>
+
+              <div class="studioNotice">
+                <div>
+                  <b>正文会发送到你配置的接口</b>
+                  <span>
+                    开启后，打开文章时会把标题、摘要和最多约 12,000 字符的正文段落发送到你填写的 API 地址，
+                    用于生成目录。API Key 只保存在本机 chrome.storage.local，不会经过 AcayRead 的服务器。
+                  </span>
+                </div>
+              </div>
+
+              <div class="switchList">
+                <label class="switchRow">
+                  <span><b>启用 AI 目录</b><small>关闭时目录完全由本地算法生成</small></span>
+                  <span class="switch"><input type="checkbox" id="aiEnabled" /></span>
+                </label>
+                <label class="switchRow">
+                  <span><b>打开文章后自动生成</b><small>每次打开文章时自动请求一次；失败会自动回退本地目录</small></span>
+                  <span class="switch"><input type="checkbox" id="aiAuto" /></span>
+                </label>
+              </div>
+
+              <div class="field">
+                <label class="fieldLabel" for="aiEndpoint">API 地址</label>
+                <input
+                  id="aiEndpoint"
+                  class="textInput"
+                  placeholder="https://api.openai.com/v1/chat/completions"
+                />
+                <p class="fieldHint">
+                  兼容 OpenAI Chat Completions。填到 <code>/v1</code> 也可以，会自动补全
+                  <code>/chat/completions</code>。
+                </p>
+              </div>
+
+              <div class="field twoCols">
+                <div>
+                  <label class="fieldLabel" for="aiModel">模型</label>
+                  <input id="aiModel" class="textInput" placeholder="gpt-4o-mini" />
+                </div>
+                <div>
+                  <label class="fieldLabel" for="aiKey">API Key</label>
+                  <input
+                    id="aiKey"
+                    class="textInput"
+                    type="password"
+                    autocomplete="off"
+                    placeholder="sk-..."
+                  />
+                </div>
+              </div>
+
+              <div class="btnRow">
+                <button class="btn primary" id="aiSave">保存并授权域名</button>
+                <button class="btn" id="aiTest">测试连接</button>
+                <button class="btn" id="aiClearKey">清除 Key</button>
+              </div>
+              <p class="hint" id="aiStatus"></p>
+              <p class="note">
+                首次保存或测试时，Chrome 会询问是否允许扩展访问你填写的 API 域名。
+                拒绝授权不会影响本地阅读功能，只是 AI 目录不可用。
+              </p>
+            </section>
+
+            <section class="panel" id="studio">
+              <div class="panelHead">
+                <h2>界面定制</h2>
+                <p>
+                  主题由颜色、字体 tokens 与受控 CSS 组成，只在阅读器内生效。可以让 AI 生成，也可以手动编辑。
+                </p>
+              </div>
+
+              <div class="studioNotice">
+                <div>
+                  <b>不执行脚本</b>
+                  <span>主题只包含 tokens 与 CSS，不会读取正文，也不会修改原网页。</span>
+                </div>
+                <button class="btn primary" id="openThemePreview">打开完整预览</button>
+              </div>
+
+              <div class="studioGrid">
+                <div class="studioCard">
+                  <div class="studioCardHead">
+                    <b>提示词</b>
+                    <span>复制给任意 AI</span>
+                  </div>
+                  <textarea id="aiPrompt" class="codeArea promptArea" readonly></textarea>
+                  <div class="btnRow">
+                    <button class="btn" id="copyPrompt">复制提示词</button>
+                    <button class="btn" id="copySchema">复制格式说明</button>
+                  </div>
+                </div>
+
+                <div class="studioCard">
+                  <div class="studioCardHead">
+                    <b>导入主题</b>
+                    <span>JSON / CSS / TXT</span>
+                  </div>
+                  <div class="themeDrop" id="themeDrop">
+                    <b>拖入或选择主题文件</b>
+                    <span>.json / .css / .txt，最大 32 KB</span>
+                    <input type="file" id="themeFile" accept=".json,.css,.txt" hidden />
+                    <button class="btn" id="chooseThemeFile">选择文件</button>
+                  </div>
+                  <textarea
+                    id="themePaste"
+                    class="codeArea pasteArea"
+                    spellcheck="false"
+                    placeholder="也可以直接粘贴 AI 输出…"
+                  ></textarea>
+                  <div class="btnRow">
+                    <button class="btn" id="parseTheme">解析并载入编辑器</button>
+                  </div>
+                  <p class="hint" id="importStatus"></p>
+                </div>
+              </div>
+
+              <div class="studioCard">
+                <div class="studioCardHead">
+                  <b>当前主题</b>
+                  <span id="draftStatus">未保存</span>
+                </div>
+
+                <div class="field">
+                  <label class="fieldLabel" for="themeName">主题名称</label>
+                  <input
+                    id="themeName"
+                    class="textInput"
+                    maxlength="60"
+                    placeholder="例如：夜航、杂志感、暖纸"
+                  />
+                </div>
+
+                <div class="field">
+                  <label class="fieldLabel">颜色 tokens</label>
+                  <div class="tokenGrid" id="tokenGrid"></div>
+                </div>
+
+                <div class="field twoCols">
+                  <div>
+                    <label class="fieldLabel" for="fontBody">正文字体</label>
+                    <input
+                      id="fontBody"
+                      class="textInput"
+                      placeholder="PingFang SC, sans-serif"
+                    />
+                  </div>
+                  <div>
+                    <label class="fieldLabel" for="fontTitle">标题字体</label>
+                    <input
+                      id="fontTitle"
+                      class="textInput"
+                      placeholder="Songti SC, serif"
+                    />
+                  </div>
+                </div>
+
+                <div class="field">
+                  <div class="fieldLabel">
+                    <span>自定义 CSS</span>
+                    <output id="cssCount">0 / 30000</output>
+                  </div>
+                  <textarea
+                    id="themeCss"
+                    class="codeArea cssArea"
+                    spellcheck="false"
+                    placeholder="/* 只作用于阅读器 Shadow DOM */&#10;.title { letter-spacing: -.02em; }"
+                  ></textarea>
+                  <p class="hint">
+                    可用选择器：.ov .bar .article .title .meta .summary .content .rail .railNav a .drawer .btn .lightbox
+                  </p>
+                </div>
+
+                <div class="btnRow">
+                  <button class="btn primary" id="applyTheme">应用并保存</button>
+                  <button class="btn" id="saveThemeAs">另存到我的主题</button>
+                  <button class="btn" id="exportTheme">导出 JSON</button>
+                  <button class="btn danger" id="disableTheme">关闭定制主题</button>
+                </div>
+              </div>
+
+              <div class="studioCard">
+                <div class="studioCardHead">
+                  <b>我的主题</b>
+                  <span id="libraryCount">0</span>
+                </div>
+                <div class="themeLibrary" id="themeLibrary"></div>
+              </div>
+
+              <p class="note">
+                安全限制：不允许 @import、@font-face、外链 url()、JavaScript。所有 CSS
+                只在阅读器 Shadow DOM 内生效，不会修改原网页；主题保存在本机
+                chrome.storage.local，不会上传。
+              </p>
+            </section>
+
             <section class="panel" id="privacy">
               <div class="panelHead">
                 <h2>隐私与权限</h2>
@@ -304,6 +505,8 @@
     </div>
 
     <script src="shared/prefs.js"></script>
+    <script src="shared/theme.js"></script>
+    <script src="shared/ai.js"></script>
     <script src="options.js"></script>
   </body>
 </html>

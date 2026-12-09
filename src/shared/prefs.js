@@ -1,7 +1,7 @@
 (function (root) {
   const ACAY = (root.ACAY = root.ACAY || {});
 
-  ACAY.VERSION = "1.0.0";
+  ACAY.VERSION = "1.1.0";
   ACAY.NAME = "AcayRead 镜月阅读";
 
   ACAY.THEMES = [
@@ -68,7 +68,8 @@
     imageContrast: 100,
     clickZoom: true,
     showToc: true,
-    showAppendix: true
+    showAppendix: true,
+    panelPinned: false
   };
 
   ACAY.LIMITS = {
@@ -129,7 +130,8 @@
       "imageShadow",
       "clickZoom",
       "showToc",
-      "showAppendix"
+      "showAppendix",
+      "panelPinned"
     ].forEach((key) => {
       prefs[key] = Boolean(prefs[key]);
     });

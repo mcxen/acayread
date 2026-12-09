@@ -156,39 +156,21 @@ try {
     .find((target) => target.url().includes("/src/popup.html"));
   console.log("POPUP_TARGET", popupTarget ? popupTarget.url() : "none");
   if (popupTarget) {
-    const popup = await popupTarget.page();
-    if (popup) {
-      console.log(
-        "POPUP",
-        await popup.evaluate(() => ({
-          title: document.getElementById("pageTitle")?.textContent,
-          site: document.getElementById("siteBadge")?.textContent,
-          disabled: document.getElementById("toggleReader")?.disabled
-        }))
-      );
-      await popup.screenshot({ path: path.join(artifacts, "popup.png") });
-    } else {
-      const cdp = await browser.target().createCDPSession();
-      const { sessionId } = await cdp.send("Target.attachToTarget", {
-        targetId: popupTarget._targetId,
-        flatten: true
-      });
-      const result = await cdp.send(
-        "Runtime.evaluate",
-        {
-          expression:
-            "JSON.stringify({title:document.getElementById('pageTitle')&&document.getElementById('pageTitle').textContent,site:document.getElementById('siteBadge')&&document.getElementById('siteBadge').textContent,disabled:document.getElementById('toggleReader')&&document.getElementById('toggleReader').disabled,width:document.documentElement.scrollWidth,height:document.documentElement.scrollHeight})",
-          returnByValue: true
-        },
-        { sessionId }
-      );
-      console.log("POPUP_CDP", result.result.value);
-      const shot = await cdp.send("Page.captureScreenshot", { format: "png" }, { sessionId });
-      const { writeFile } = await import("node:fs/promises");
-      await writeFile(
-        path.join(artifacts, "popup.png"),
-        Buffer.from(shot.data, "base64")
-      );
+    try {
+      const popup = await popupTarget.page();
+      if (popup) {
+        console.log(
+          "POPUP",
+          await popup.evaluate(() => ({
+            title: document.getElementById("pageTitle")?.textContent,
+            site: document.getElementById("siteBadge")?.textContent,
+            disabled: document.getElementById("toggleReader")?.disabled
+          }))
+        );
+        await popup.screenshot({ path: path.join(artifacts, "popup.png") });
+      }
+    } catch (error) {
+      console.log("POPUP_EVAL_ERROR", String(error).slice(0, 160));
     }
   }
 
@@ -209,6 +191,48 @@ try {
       version: document.getElementById("version")?.textContent
     }))
   );
+
+  const preview = await browser.newPage();
+  preview.on("console", (message) =>
+    console.log("PREVIEW_CONSOLE", message.type(), message.text().slice(0, 240))
+  );
+  preview.on("pageerror", (error) =>
+    console.log("PREVIEW_ERROR", String(error).slice(0, 300))
+  );
+  await preview.goto(`chrome-extension://${extensionId}/src/preview.html`, {
+    waitUntil: "networkidle0"
+  });
+  await new Promise((resolve) => setTimeout(resolve, 2000));
+  console.log(
+    "PREVIEW_STATE",
+    await preview.evaluate(() => ({
+      title: document.title,
+      text: document.body.innerText.slice(0, 200),
+      acay: Boolean(window.ACAY),
+      reader: Boolean(window.__ACAY_READER__),
+      host: Boolean(document.getElementById("acayread-host"))
+    }))
+  );
+  await preview.waitForSelector("#acayread-host", { timeout: 5000 }).catch(() => {});
+  await new Promise((resolve) => setTimeout(resolve, 800));
+  console.log(
+    "PREVIEW",
+    await preview.evaluate(() => {
+      const shadow = document.getElementById("acayread-host").shadowRoot;
+      return {
+        title: shadow.querySelector(".title")?.textContent,
+        rail: shadow.querySelector(".railTitle")?.textContent,
+        paragraphs: shadow.querySelectorAll(".content p").length,
+        themeName: shadow.querySelector(".themeName")?.textContent,
+        text: shadow.querySelector(".content")?.innerText.slice(0, 200),
+        html: shadow.querySelector(".content")?.innerHTML.slice(0, 300)
+      };
+    })
+  );
+  await preview.screenshot({
+    path: path.join(artifacts, "preview-1280x800.png"),
+    clip: { x: 0, y: 0, width: 1280, height: 800 }
+  });
 
   console.log({ extensionId, popupOpened });
 } finally {

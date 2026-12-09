@@ -1,5 +1,9 @@
+importScripts("shared/ai.js");
+
 const CONTENT_FILES = [
   "src/shared/prefs.js",
+  "src/shared/theme.js",
+  "src/shared/ai.js",
   "src/content/extract.js",
   "src/content/reader.js"
 ];
@@ -138,6 +142,138 @@ async function downloadImages({ urls, folder }) {
   return { ok: started > 0, started, total: list.length };
 }
 
+function hasOriginPermission(origin) {
+  return new Promise((resolve) => {
+    if (!chrome.permissions || !origin) {
+      resolve(false);
+      return;
+    }
+    chrome.permissions.contains({ origins: [origin] }, (granted) =>
+      resolve(Boolean(granted))
+    );
+  });
+}
+
+async function callAi(config, messages, jsonMode) {
+  const origin = ACAY.aiEndpointOrigin(config.endpoint);
+  if (!(await hasOriginPermission(origin))) {
+    return { ok: false, error: "permission", origin };
+  }
+
+  const headers = { "Content-Type": "application/json" };
+  if (config.apiKey) {
+    if (/azure\.com$/i.test(new URL(config.endpoint).hostname)) {
+      headers["api-key"] = config.apiKey;
+    } else {
+      headers.Authorization = `Bearer ${config.apiKey}`;
+    }
+  }
+
+  const baseBody = {
+    model: config.model,
+    messages,
+    temperature: 0.2,
+    max_tokens: 900
+  };
+  if (jsonMode) baseBody.response_format = { type: "json_object" };
+
+  async function request(body) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 45000);
+    try {
+      const response = await fetch(config.endpoint, {
+        method: "POST",
+        headers,
+        body: JSON.stringify(body),
+        signal: controller.signal
+      });
+      const text = await response.text();
+      return { response, text };
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  let result;
+  try {
+    result = await request(baseBody);
+    if (
+      !result.response.ok &&
+      [400, 422].includes(result.response.status) &&
+      baseBody.response_format
+    ) {
+      const fallback = Object.assign({}, baseBody);
+      delete fallback.response_format;
+      result = await request(fallback);
+    }
+  } catch (error) {
+    return {
+      ok: false,
+      error: error && error.name === "AbortError" ? "timeout" : "network"
+    };
+  }
+
+  if (!result.response.ok) {
+    return {
+      ok: false,
+      error: "http",
+      status: result.response.status,
+      detail: String(result.text || "").slice(0, 240)
+    };
+  }
+
+  let data;
+  try {
+    data = JSON.parse(result.text);
+  } catch (error) {
+    return { ok: false, error: "invalid-json" };
+  }
+  const content =
+    (data.choices &&
+      data.choices[0] &&
+      data.choices[0].message &&
+      data.choices[0].message.content) ||
+    (data.choices && data.choices[0] && data.choices[0].text) ||
+    "";
+  if (!content) return { ok: false, error: "empty-response" };
+  return { ok: true, content };
+}
+
+async function requestAiToc(article) {
+  const config = await ACAY.readAiConfig();
+  if (!config.enabled) return { ok: false, error: "disabled" };
+  if (!article || !Array.isArray(article.blocks) || !article.blocks.length) {
+    return { ok: false, error: "empty-article" };
+  }
+  const messages = ACAY.buildAiTocMessages({
+    title: article.title,
+    description: article.description,
+    blocks: article.blocks,
+    maxChars: config.maxChars
+  });
+  const result = await callAi(config, messages, true);
+  if (!result.ok) return result;
+  const sections = ACAY.parseAiSections(result.content);
+  if (!sections) return { ok: false, error: "parse" };
+  return { ok: true, sections, model: config.model };
+}
+
+async function testAi() {
+  const config = await ACAY.readAiConfig();
+  const result = await callAi(
+    config,
+    [
+      {
+        role: "user",
+        content: "这是连接测试。请只回复 OK。"
+      }
+    ],
+    false
+  );
+  if (!result.ok) return result;
+  return { ok: true, model: config.model, reply: result.content.slice(0, 80) };
+}
+
 chrome.runtime.onInstalled.addListener(() => {
   chrome.contextMenus.removeAll(() => {
     chrome.contextMenus.create({
@@ -195,6 +331,36 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       .then(sendResponse)
       .catch((error) => sendResponse({ ok: false, error: String(error) }));
     return true;
+  }
+
+  if (message.type === "ACAYREAD_AI_TOC") {
+    requestAiToc(message.article)
+      .then(sendResponse)
+      .catch((error) => sendResponse({ ok: false, error: String(error) }));
+    return true;
+  }
+
+  if (message.type === "ACAYREAD_AI_TEST") {
+    testAi()
+      .then(sendResponse)
+      .catch((error) => sendResponse({ ok: false, error: String(error) }));
+    return true;
+  }
+
+  if (message.type === "ACAYREAD_OPEN_STUDIO") {
+    chrome.tabs.create({
+      url: chrome.runtime.getURL("src/options.html#studio")
+    });
+    sendResponse({ ok: true });
+    return undefined;
+  }
+
+  if (message.type === "ACAYREAD_OPEN_AI") {
+    chrome.tabs.create({
+      url: chrome.runtime.getURL("src/options.html#ai")
+    });
+    sendResponse({ ok: true });
+    return undefined;
   }
 
   return undefined;

@@ -34,6 +34,15 @@
 - 不申请 `cookies`、`history`、`bookmarks`、`clipboardRead`、`management`
 - 不使用远程托管代码、`eval` 或动态脚本下载
 
+### 可选：`optional_host_permissions`
+
+扩展声明了 `https://*/*` 与 `http://*/*` 作为**可选**域名权限，仅用于用户自行配置的 OpenAI 兼容 API。
+
+- 未配置 AI 接口时不会请求任何域名权限。
+- 只有用户在设置页点击“保存并授权域名”或“测试连接”时，Chrome 才会询问是否允许访问该 API 域名。
+- 拒绝授权不会影响阅读、主题、图片、导出等本地功能，只会让 AI 目录不可用。
+- 请求由 Service Worker 发往用户填写的 API 地址，不经过开发者服务器。
+
 ## 远程代码
 
 否。所有 JavaScript、CSS、图标与逻辑均包含在扩展包内。

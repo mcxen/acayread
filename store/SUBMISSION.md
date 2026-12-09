@@ -11,7 +11,7 @@
 
 ## 1.1.0 提交前补充
 
-- 构建包：`dist/acayread-1.1.0.zip`，SHA256 `399d56820c3e9799a966d8111b058c02f4c2fb07be834a42b799ef10cc75df16`。
+- 构建包：`dist/acayread-1.1.0.zip`，SHA256 `4e45006278c9ce0ca8d0c88cca53ee083cd6e61a3a6d98c726a9f4e7f1feb3cc`。
 - 新增可选 `optional_host_permissions`：`https://*/*`、`http://*/*`，仅用于用户配置的 AI 接口。
 - 新增 AI 目录：默认关闭；开启后标题、摘要与正文段落（默认最多约 12,000 字符）发送到用户指定的 API，不经过开发者服务器。
 - 新增 Theme Studio：主题 JSON + 受控 CSS 保存在本机 `chrome.storage.local`。

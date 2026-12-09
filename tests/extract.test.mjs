@@ -273,3 +273,34 @@ test("drops hidden blocks and comment sections during aggressive cleaning", () =
   assert.doesNotMatch(clean.textContent, /评论区里的文字/);
   assert.doesNotMatch(clean.textContent, /链接一/);
 });
+
+test("prefers article paragraphs over a large references list", () => {
+  const references = Array.from({ length: 30 })
+    .map(
+      (_, index) =>
+        `<div id="cite_note-${index}"><a href="#ref-${index}">↑</a> 参考文献 ${index}，作者，出版社，2024。</div>`
+    )
+    .join("");
+  const html = `<!doctype html><html><head><title>Readability - 示例百科</title></head><body>
+    <main id="content">
+      <div class="article-body">
+        <h1>Readability</h1>
+        <p>Readability 是衡量文本阅读难度的指标。它通常结合句子长度、词汇难度和文本结构来评估一篇文本是否适合目标读者阅读。</p>
+        <p>在网页阅读模式中，正文提取算法会评估段落数量、文本长度、链接密度和容器语义，避免把参考文献、导航或评论区误判为文章主体。</p>
+        <p>这段正文包含足够的段落与标点，用来稳定地赢得候选评分。即使页面底部的参考文献很长，也不应该取代真正的文章内容。</p>
+        <div class="mw-references-wrap"><ol class="mw-references">${references}</ol></div>
+      </div>
+    </main>
+  </body></html>`;
+  const dom = createDom(html, "https://example.org/wiki/Readability");
+  const { window } = dom;
+  const article = window.ACAY.extract(window.document);
+  assert.ok(article);
+  const clean = window.ACAY.sanitize(article.source, {
+    baseUrl: article.canonical,
+    aggressive: true
+  });
+  assert.match(clean.textContent, /Readability 是衡量文本阅读难度/);
+  assert.match(clean.textContent, /正文提取算法/);
+  assert.ok(clean.querySelectorAll("p").length >= 3);
+});

@@ -96,9 +96,9 @@
   const POSITIVE_HINTS =
     /article|body|content|entry|hentry|main|page|post|text|blog|story|prose|read|detail|正文|文章|内容/i;
   const NEGATIVE_HINTS =
-    /(^|[-_\s])(ad|ads|advert|banner|combx|comment|community|disqus|footer|header|menu|nav|sidebar|side|share|social|sponsor|related|recommend|promo|widget|toolbar|breadcrumb|pagination|pager|modal|popup|cookie|consent|newsletter|subscribe|meta|byline|author|bio|date|tags|ranking|hot|推荐|评论|广告|导航|侧栏|分享|标签|作者|时间)([-_\s]|$)/i;
+    /(^|[-_\s])(ad|ads|advert|banner|combx|comment|community|disqus|footer|header|menu|nav|sidebar|side|share|social|sponsor|related|recommend|promo|widget|toolbar|breadcrumb|pagination|pager|modal|popup|cookie|consent|newsletter|subscribe|meta|byline|author|bio|date|tags|ranking|hot|cite|reference|references|reflist|footnote|footnotes|citation|mw-editsection|navbox|catlinks|printfooter|mw-jump|noprint|推荐|评论|广告|导航|侧栏|分享|标签|作者|时间|参考文献)([-_\s]|$)/i;
   const UNLIKELY_HINTS =
-    /(^|[-_\s])(ad|ads|advert|banner|breadcrumb|combx|comment|community|disqus|footer|menu|nav|sidebar|related|remark|replies|social|sponsor|supplemental|pagination|pager|popup|cookie|consent|newsletter|subscribe|share|modal|toolbar|widget)([-_\s]|$)/i;
+    /(^|[-_\s])(ad|ads|advert|banner|breadcrumb|combx|comment|community|disqus|footer|menu|nav|sidebar|related|remark|replies|social|sponsor|supplemental|pagination|pager|popup|cookie|consent|newsletter|subscribe|share|modal|toolbar|widget|cite|reference|references|reflist|footnote|footnotes|citation|mw-editsection|navbox|catlinks|printfooter|noprint)([-_\s]|$)/i;
   const OK_MAYBE_HINTS = /article|body|content|main|column|read|post|entry|story/i;
   const PHOTO_HINTS = /figure|photo|image|caption|gallery/i;
   const UNLIKELY_ROLES = new Set([
@@ -364,17 +364,30 @@
     return scores;
   }
 
+  function finalCandidateScore(element, score) {
+    const textLength = textOf(element).length;
+    if (textLength < 80) return 0;
+    let finalScore = score * (1 - getLinkDensity(element));
+    const paragraphCount = element.querySelectorAll("p").length;
+    const listCount = element.querySelectorAll("li").length;
+    if (paragraphCount >= 3) finalScore *= 1.15;
+    if (paragraphCount === 0 && listCount > 10) finalScore *= 0.55;
+    if (listCount > paragraphCount * 8 && textLength > 1000) {
+      finalScore *= 0.6;
+    }
+    finalScore *= 1 + (Math.min(textLength, 60000) / 60000) * 0.15;
+    if (element.matches("article,main,[role='main']")) finalScore += 40;
+    if (element.getAttribute("itemprop") === "articleBody") finalScore += 70;
+    if (textLength < 220) finalScore *= 0.8;
+    return finalScore;
+  }
+
   function pickTopCandidate(scores) {
     let top = null;
     let best = 0;
     scores.forEach((score, element) => {
       if (!TOP_CANDIDATE_TAGS.has(element.tagName)) return;
-      const textLength = textOf(element).length;
-      if (textLength < 80) return;
-      let finalScore = score * (1 - getLinkDensity(element));
-      if (element.matches("article,main,[role='main']")) finalScore += 40;
-      if (element.getAttribute("itemprop") === "articleBody") finalScore += 70;
-      if (textLength < 220) finalScore *= 0.8;
+      const finalScore = finalCandidateScore(element, score);
       if (finalScore > best) {
         best = finalScore;
         top = element;
@@ -383,8 +396,19 @@
     return { top, best };
   }
 
-  function promoteTopCandidate(top) {
+  function promoteTopCandidate(top, scores, topScore) {
     let current = top;
+    let currentScore = topScore || Number.POSITIVE_INFINITY;
+    let parent = top.parentElement;
+    while (parent && parent.tagName !== "BODY") {
+      if (scores.has(parent)) {
+        const parentScore = finalCandidateScore(parent, scores.get(parent));
+        if (parentScore <= currentScore) break;
+        current = parent;
+        currentScore = parentScore;
+      }
+      parent = parent.parentElement;
+    }
     while (
       current.parentElement &&
       current.parentElement.tagName !== "BODY" &&
@@ -474,7 +498,7 @@
     if (!top) top = doc.body;
     if (!top) return null;
 
-    top = promoteTopCandidate(top);
+    top = promoteTopCandidate(top, scores, picked.best);
     const merged = mergeSiblings(top, scores);
     const best = merged || top;
     if (!best || textOf(best).length < 120) return null;
@@ -901,6 +925,8 @@
     } finally {
       releaseHeadings();
     }
+    const bodyNode = root.querySelector("body");
+    if (bodyNode) unwrap(bodyNode);
     cleanTree(root, baseUrl, Object.assign({}, opts, {
       keepClasses: Boolean(opts.aggressive)
     }));

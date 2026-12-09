@@ -124,6 +124,8 @@ npx @puppeteer/browsers install chrome@stable
 - [商店文案（中文）](store/listing-zh-CN.md)
 - [权限说明](store/permissions.md)
 - [提交清单与审核备注](store/SUBMISSION.md)
+- [Firefox AMO 上架资料](store/FIREFOX.md)
+- [跨平台上架状态](store/PLATFORMS.md)
 - [设计规则](DESIGN.md)
 - [论文版式规范与实现](docs/PAPER-STYLE.md)
 

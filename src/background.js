@@ -1,4 +1,8 @@
-importScripts("shared/ai.js");
+if (typeof importScripts === "function" && !globalThis.ACAY) {
+  importScripts("shared/ai.js");
+}
+
+const ACTION_API = chrome.action || chrome.browserAction;
 
 const CONTENT_FILES = [
   "src/shared/prefs.js",
@@ -49,20 +53,34 @@ async function ping(tabId) {
 }
 
 async function ensureInjected(tabId) {
-  await chrome.scripting.executeScript({
-    target: { tabId },
-    files: CONTENT_FILES
-  });
+  if (chrome.scripting && chrome.scripting.executeScript) {
+    await chrome.scripting.executeScript({
+      target: { tabId },
+      files: CONTENT_FILES
+    });
+    return;
+  }
+  for (const file of CONTENT_FILES) {
+    await new Promise((resolve, reject) => {
+      chrome.tabs.executeScript(tabId, { file }, () => {
+        if (chrome.runtime.lastError) {
+          reject(new Error(chrome.runtime.lastError.message));
+          return;
+        }
+        resolve();
+      });
+    });
+  }
 }
 
 async function setBadge(tabId, active) {
   try {
-    await chrome.action.setBadgeText({ tabId, text: active ? "阅" : "" });
+    await ACTION_API.setBadgeText({ tabId, text: active ? "阅" : "" });
   } catch (error) {
     /* tab may be gone */
   }
   try {
-    await chrome.action.setBadgeBackgroundColor({ tabId, color: "#8a6d3b" });
+    await ACTION_API.setBadgeBackgroundColor({ tabId, color: "#8a6d3b" });
   } catch (error) {
     /* tab may be gone */
   }

@@ -62,4 +62,7 @@
 
 ## 当前阻塞
 
-AMO 当前未登录 Firefox 账号。登录后即可上传；如账号尚未创建，需要邮箱验证。
+已提交，状态“等待审核”。产品页：
+https://addons.mozilla.org/zh-CN/firefox/addon/acayread-镜月阅读/
+
+版本 ID：`6831776`。5 张截图已上传到产品页。

@@ -18,6 +18,15 @@
 - 提交时隐私权规范需勾选“网站内容”，并说明仅用于用户主动启用的 AI 目录；仍需勾选三项 Limited Use 声明。
 - 权限理由需补充 `optional_host_permissions` 的用途。
 
+## 其他平台
+
+| 平台 | 版本 | 状态 | 备注 |
+| --- | --- | --- | --- |
+| Firefox AMO | 1.1.0 | 等待审核 | 版本 ID `6831776`，5 张截图已配置 |
+| Opera Add-ons | 1.1.0 | 未送审 | 条目 `310310`；图标上传接口 500 |
+| 360 安全浏览器 | 1.1.0 | 未提交 | 需主体实名认证 |
+| Microsoft Edge | 1.1.0 | 未提交 | 当前 Partner Center 账号无 Edge 工作区 |
+
 开发者账号：`shewhen666@gmail.com`  
 发布商：`AcayRead`  
 联系邮箱：`shewhen666@gmail.com`（已验证）

@@ -3,7 +3,7 @@
 | 平台 | 包 | 当前状态 / 阻塞 |
 | --- | --- | --- |
 | Chrome Web Store | `dist/acayread-1.1.0.zip` | 1.0.0 待审核；1.1.0 本地完成未提交 |
-| Firefox AMO | `dist/acayread-1.1.0-firefox.xpi` | 已登录；提交页要求 Mozilla 两步验证，验证码发往 `imsalt@163.com`，当前无法读取该邮箱 |
+| Firefox AMO | `dist/acayread-1.1.0-firefox.xpi` | 已提交 1.1.0，状态“等待审核”；产品页已配置 5 张截图 |
 | Microsoft Edge Add-ons | 同 Chrome ZIP | 已登录 Partner Center，但账号没有 Edge 工作区/权限，进入 Edge 后台返回 Not authorized；需用个人 Microsoft 或 GitHub 账号重新注册 Edge 开发者计划 |
 | Opera Add-ons | 同 Chrome ZIP | 包已上传，条目 ID `310310`，名称/分类/简介/描述/隐私政策已保存；Opera 后台图标上传返回 500，Submit changes 仍显示未提交 |
 | 360 安全浏览器开放平台 | `dist/acayread-1.1.0-360.zip` | 已登录 `xienforth`；进入创作者中心要求个人身份证或企业营业执照认证，当前未提交 |
@@ -45,7 +45,7 @@
 
 ## 2026-12-09 实际结果
 
-- AMO：账号已登录，阻塞在 Mozilla 两步验证邮箱确认码（`imsalt@163.com`）。
+- AMO：**已提交 1.1.0，状态“等待审核”**；产品页 https://addons.mozilla.org/zh-CN/firefox/addon/acayread-镜月阅读/ ，版本 ID `6831776`。
 - 360：账号已登录，阻塞在主体实名认证（身份证/营业执照）。
 - Edge：Microsoft 账号已登录，但该账号没有 Edge 扩展工作区，访问 Edge 后台返回 `Not authorized`。
 - Opera：包和元数据已上传，条目 `310310`；图标上传接口返回 `500 Internal Server Error`，提交状态仍为未送审。

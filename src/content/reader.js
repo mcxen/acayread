@@ -1188,7 +1188,7 @@
     const items = [];
     Array.from(state.content.querySelectorAll("h1,h2,h3,h4")).forEach((heading) => {
       const text = (heading.textContent || "").trim();
-      if (text) {
+      if (text.length >= 2) {
         items.push({ el: heading, level: Number(heading.tagName[1]) || 2, text });
       }
     });
@@ -1201,7 +1201,7 @@
       if (seen.has(block)) return;
       if (block.querySelector("img,pre,table")) return;
       const text = (block.textContent || "").trim();
-      if (!text || text.length > 46) return;
+      if (text.length < 2 || text.length > 46) return;
       if (/(关注我|设为星标|原创文章|陪伴第|点击上方|长按识别|扫码关注)/.test(text)) {
         return;
       }

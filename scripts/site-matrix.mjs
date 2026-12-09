@@ -16,8 +16,6 @@ const UA =
 const FEEDS = [
   { name: "阮一峰", feed: "https://www.ruanyifeng.com/blog/atom.xml", home: "https://www.ruanyifeng.com/blog/" },
   { name: "少数派", feed: "https://sspai.com/feed", home: "https://sspai.com/" },
-  { name: "36氪", feed: "https://36kr.com/feed", home: "https://36kr.com/" },
-  { name: "InfoQ 中文", feed: "https://www.infoq.cn/feed", home: "https://www.infoq.cn/" },
   { name: "BBC 中文", feed: "https://feeds.bbci.co.uk/zhongwen/simp/rss.xml", home: "https://www.bbc.com/zhongwen/simp" },
   { name: "The Verge", feed: "https://www.theverge.com/rss/index.xml", home: "https://www.theverge.com/" },
   { name: "Smashing Magazine", feed: "https://www.smashingmagazine.com/feed/", home: "https://www.smashingmagazine.com/" },
@@ -25,8 +23,10 @@ const FEEDS = [
 ];
 
 const STATIC_TARGETS = [
+  { name: "36氪", url: "https://36kr.com/p/4104721621370632" },
+  { name: "InfoQ 中文", url: "https://www.infoq.cn/article/1aiAhllDfNvmrdI7eAmg" },
   { name: "Wikipedia", url: "https://en.wikipedia.org/wiki/Readability" },
-  { name: "MDN", url: "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide" },
+  { name: "MDN", url: "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Functions" },
   { name: "GitHub Readability", url: "https://github.com/mozilla/readability" },
   { name: "Hacker News", url: "https://news.ycombinator.com/" }
 ];

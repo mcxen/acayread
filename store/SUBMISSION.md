@@ -1,0 +1,77 @@
+# Chrome 应用商店提交清单
+
+## 1. 上传包
+
+```bash
+npm run build
+```
+
+产物：`dist/acayread-1.0.0.zip`。ZIP 根目录必须直接包含 `manifest.json`。
+
+## 2. 商店资料
+
+| 字段 | 内容 |
+| --- | --- |
+| 名称 | AcayRead 镜月阅读 |
+| 简短说明 | 见 `store/listing-zh-CN.md` |
+| 详细说明 | 见 `store/listing-zh-CN.md` |
+| 类别 | 生产力工具（Productivity） |
+| 语言 | 简体中文 |
+| 主页 | https://github.com/mcxen/acayread |
+| 支持 | https://github.com/mcxen/acayread/issues |
+| 隐私政策 | https://mcxen.github.io/acayread/privacy.html |
+
+## 3. 图片素材
+
+| 素材 | 文件 | 规格 |
+| --- | --- | --- |
+| 商店图标 | `store/icon-128.png` | 128×128 PNG |
+| 截图 1 | `store/screenshots/01-reader-book.png` | 1280×800 |
+| 截图 2 | `store/screenshots/02-reader-settings.png` | 1280×800 |
+| 截图 3 | `store/screenshots/03-reader-dark.png` | 1280×800 |
+| 截图 4 | `store/screenshots/04-reader-lightbox.png` | 1280×800 |
+| 截图 5 | `store/screenshots/05-reader-single.png` | 1280×800 |
+| 小型宣传图 | `store/promo-440x280.png` | 440×280 PNG |
+
+## 4. 隐私权规范（Privacy practices）
+
+### 单一用途说明
+
+> 为使用者主动打开的网页提供本地阅读模式：提取正文、移除广告与无关内容、重新排版，并支持本地导出。
+
+### 权限理由
+
+直接复制 `store/permissions.md` 中对应段落。
+
+### 数据使用
+
+- 是否收集用户数据：**否**
+- 是否向第三方出售 / 传输：**否**
+- 是否将数据用于与单一用途无关的目的：**否**
+- 是否使用远程代码：**否**
+- 是否包含广告：**否**
+- 是否面向儿童：**否**
+- 隐私政策 URL：`https://mcxen.github.io/acayread/privacy.html`
+
+### 数据处理说明（给审核员）
+
+> 扩展仅在用户点击图标、右键菜单或 Alt+R 时临时读取当前标签页 DOM。正文提取、净化、排版、Markdown/HTML 生成全部在浏览器本地完成，不发送到任何服务器。阅读偏好保存在 chrome.storage.sync。
+
+## 5. 审核测试说明
+
+> 无需登录或测试账号。
+>
+> 1. 安装扩展后打开任意微信公众号文章，例如：
+>    https://mp.weixin.qq.com/s/9zl7sX8lXLJYsAGKlACimw
+> 2. 点击工具栏中的月亮图标，或按 Alt+R。
+> 3. 应看到干净的阅读版式：左侧标题与正文，右侧目录，顶部工具栏。
+> 4. 点击工具栏中的版式按钮可在单栏 / 双栏间切换；点击 Aa 打开阅读设置；点击图片进入灯箱。
+> 5. 也可以打开普通新闻 / 博客页面测试通用正文提取。
+>
+> 注意：`chrome://`、Chrome 应用商店等浏览器内部页面禁止注入，扩展会提示“无法注入”，这是预期行为。
+
+## 6. 提交后
+
+- 记录提交时间、版本号、审核状态。
+- 审核通过后确认商店条目、截图与隐私政策可访问。
+- 后续版本更新需同步修改 `manifest.json` 的 `version` 与 `CHANGELOG.md`。

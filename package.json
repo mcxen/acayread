@@ -1,0 +1,18 @@
+{
+  "name": "acayread",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "AcayRead 镜月阅读 — Chrome reading mode extension",
+  "scripts": {
+    "icons": "node scripts/build-icons.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "build": "node scripts/build.mjs",
+    "e2e": "node scripts/e2e.mjs"
+  },
+  "devDependencies": {
+    "jsdom": "^25.0.1",
+    "puppeteer-core": "^23.11.1",
+    "sharp": "^0.33.5"
+  }
+}

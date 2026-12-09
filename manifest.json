@@ -1,0 +1,45 @@
+{
+  "manifest_version": 3,
+  "name": "AcayRead 镜月阅读",
+  "short_name": "镜月阅读",
+  "version": "1.0.0",
+  "description": "一键把微信文章和任意网页变成干净、舒适的阅读版式，支持主题、字体、图片统一排版与导出。",
+  "minimum_chrome_version": "116",
+  "icons": {
+    "16": "assets/icons/icon-16.png",
+    "32": "assets/icons/icon-32.png",
+    "48": "assets/icons/icon-48.png",
+    "128": "assets/icons/icon-128.png"
+  },
+  "action": {
+    "default_title": "镜月阅读",
+    "default_popup": "src/popup.html",
+    "default_icon": {
+      "16": "assets/icons/icon-16.png",
+      "32": "assets/icons/icon-32.png",
+      "48": "assets/icons/icon-48.png",
+      "128": "assets/icons/icon-128.png"
+    }
+  },
+  "background": {
+    "service_worker": "src/background.js"
+  },
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage",
+    "contextMenus",
+    "downloads"
+  ],
+  "commands": {
+    "toggle-reader": {
+      "suggested_key": {
+        "default": "Alt+R",
+        "mac": "Alt+R"
+      },
+      "description": "进入或退出镜月阅读"
+    }
+  },
+  "options_page": "src/options.html",
+  "homepage_url": "https://github.com/mcxen/acayread"
+}

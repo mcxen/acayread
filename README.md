@@ -1,0 +1,128 @@
+# AcayRead 镜月阅读
+
+把网页读成一本书。一个专注于中文长阅读的 Chrome 扩展：提取正文、净化页面、统一图片，并提供可调宽度的单栏 / 双栏书籍版式。
+
+优先深度适配微信公众号文章（`mp.weixin.qq.com`），同时用通用正文识别算法支持新闻、博客与文档页面。
+
+![镜月阅读双栏版式](store/screenshots/01-reader-book.png)
+
+## 功能
+
+- **正文提取与净化**：移除广告、导航、二维码、底部互动、相关推荐和无关浮层。
+- **微信文章深度适配**：识别标题、公众号、作者、发布时间、IP 属地与 `#js_content` 正文，处理 `data-src` 懒加载图片。
+- **双栏书籍版式**：左侧为标题、摘要、正文与附录，右侧为粘性标题 / 目录导航和阅读进度；一键切回单栏。
+- **可调阅读宽度**：字号、行高、页宽、段距、字距、首行缩进、两端对齐均可调。
+- **四种主题**：纸白、米黄、护眼绿、深色。
+- **图片统一排版**：统一最大宽度、最大高度、圆角、阴影；批量调整亮度、对比度和增强预设；点击进入灯箱，可缩放、切换、单张下载或批量下载全文图片。
+- **文章导航**：有语义标题时生成目录；没有标题时自动识别编号 / 加粗小节；微信叙事文则提供“开头 / 正文 / 附录”快速定位。
+- **导出**：复制 Markdown、下载 Markdown、下载独立 HTML、打印 / 存为 PDF、复制原文链接。
+- **本地优先**：无账号、无统计、无远程代码，所有解析与导出都在浏览器内完成。
+
+## 截图
+
+| 双栏阅读 | 阅读设置 |
+| --- | --- |
+| ![](store/screenshots/01-reader-book.png) | ![](store/screenshots/02-reader-settings.png) |
+
+| 深色主题 | 图片灯箱 |
+| --- | --- |
+| ![](store/screenshots/03-reader-dark.png) | ![](store/screenshots/04-reader-lightbox.png) |
+
+## 安装
+
+### Chrome 应用商店
+
+商店条目审核通过后，可从 Chrome 应用商店搜索“镜月阅读”或“AcayRead”安装。
+
+### 本地加载（开发版）
+
+1. 打开 `chrome://extensions`。
+2. 开启右上角“开发者模式”。
+3. 点击“加载已解压的扩展程序”，选择本仓库根目录。
+4. 打开任意文章页，点击工具栏中的月亮图标，或按 `Alt + R`。
+
+> 发布到 Chrome 应用商店的压缩包由 `npm run build` 生成，位于 `dist/acayread-<version>.zip`。
+
+## 使用
+
+- 点击工具栏图标，在弹出面板中进入阅读模式。
+- 快捷键 `Alt + R` 进入 / 退出。
+- 在页面空白处右键，选择“用镜月阅读阅读此页”。
+- 阅读器内：`Esc` 退出，`T` 换主题，`+ / −` 调字号，`[` 打开目录。
+
+## 支持范围
+
+| 站点 | 支持方式 |
+| --- | --- |
+| 微信公众号 `mp.weixin.qq.com` | 专用适配器：标题、作者、公众号、时间、正文、懒加载图片 |
+| 新闻 / 博客 / 文档 | 通用正文评分与净化算法 |
+| 本地 HTML | 需在扩展详情中开启“允许访问文件网址” |
+| `chrome://`、扩展商店等 | 浏览器禁止注入，弹出面板会提示 |
+
+## 技术架构
+
+- **Manifest V3**，无宿主权限：仅使用 `activeTab`，用户点击图标 / 右键菜单 / 快捷键时才临时读取当前页。
+- **按需注入**：`chrome.scripting.executeScript` 注入 `prefs.js`、`extract.js`、`reader.js`，不常驻任何网页。
+- **Shadow DOM**：阅读器 UI 与页面样式完全隔离，构造式样式表规避页面 CSP。
+- **提取器**：站点适配器 + 通用候选容器评分（正文长度、段落数、链接密度、语义标签），清理脚本、事件属性、危险 URL、广告与导航节点。
+- **图片管线**：解析 `data-src` / `src`，统一到阅读宽度，CSS 滤镜批量增强，灯箱本地查看。
+- **导出**：本地生成 Markdown / 独立 HTML，`chrome.downloads` 保存；不经过服务器。
+
+### 目录结构
+
+```
+manifest.json
+src/
+  background.js          # 注入、快捷键、右键菜单、下载
+  shared/prefs.js        # 默认值、主题、字体与偏好归一化
+  content/extract.js     # 微信适配器、通用提取、净化、Markdown
+  content/reader.js      # Shadow DOM 阅读器、双栏、设置、灯箱、导出
+  popup.html/css/js      # 工具栏弹出面板
+  options.html/css/js    # 完整设置页与实时预览
+assets/icons/            # 16 / 32 / 48 / 128 图标
+store/                   # 上架文案、截图、宣传图
+docs/                    # GitHub Pages 隐私政策与落地页
+tests/                   # 提取器单元测试与微信文章 fixture
+scripts/                 # 图标、打包、E2E、截图脚本
+```
+
+## 开发
+
+```bash
+npm install
+npm run icons     # 生成图标
+npm test          # 提取 / 净化 / Markdown 单元测试
+npm run e2e       # 真实 Chrome 打开微信文章，验证阅读器并截图
+npm run build     # 生成商店 ZIP
+node scripts/shots.mjs          # 生成弹出面板、设置页、宣传图
+node scripts/extension-check.mjs # 加载扩展，检查 Service Worker 与命令注册
+```
+
+E2E 与截图脚本默认使用 Chrome for Testing（官方 Chrome 137+ 已禁用 `--load-extension`）：
+
+```bash
+npx @puppeteer/browsers install chrome@stable
+```
+
+## 隐私
+
+镜月阅读不收集、不上传、不出售任何用户数据。页面内容只在当前标签页内处理，阅读偏好通过 `chrome.storage.sync` 保存在你的 Chrome 同步空间。
+
+完整政策：[PRIVACY.md](PRIVACY.md) · 在线版：<https://mcxen.github.io/acayread/privacy.html>
+
+## 上架资料
+
+- [商店文案（中文）](store/listing-zh-CN.md)
+- [权限说明](store/permissions.md)
+- [提交清单与审核备注](store/SUBMISSION.md)
+
+## Roadmap
+
+- 更多站点适配器（知乎、少数派、Substack、Medium）
+- 阅读位置记忆与跨设备续读
+- 自定义 CSS 与字体上传
+- 选中文字高亮 / 笔记（本地）
+
+## License
+
+MIT

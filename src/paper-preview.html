@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="面向中文科技期刊的自动排版方法，讨论标题层级、摘要、图表题注与参考文献的统一组织方式。"
+    />
+    <meta name="keywords" content="自动排版；科技期刊；图表题注；阅读模式；版式规范" />
+    <title>论文样式预览 · AcayRead 镜月阅读</title>
+    <style>
+      body {
+        margin: 0;
+        background: #e8e5de;
+        color: #222;
+        font-family: "PingFang SC", "Hiragino Sans GB", sans-serif;
+      }
+      .bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px 22px;
+        border-bottom: 1px solid #d8d4cb;
+        background: #f7f6f2;
+      }
+      .bar b { font-size: 13px; }
+      .bar span { font-size: 11px; color: #666; }
+      .bar button {
+        height: 30px;
+        padding: 0 12px;
+        border: 1px solid #ccc5b8;
+        border-radius: 6px;
+        background: #fff;
+        font: inherit;
+        font-size: 11px;
+      }
+      #js_article {
+        max-width: 760px;
+        margin: 40px auto;
+        padding: 48px 56px;
+        background: #fff;
+        border: 1px solid #d9d5cc;
+      }
+      #activity-name {
+        font-family: "Heiti SC", "Microsoft YaHei", sans-serif;
+        font-size: 30px;
+        text-align: center;
+        line-height: 1.4;
+      }
+      .meta { text-align: center; font-size: 12px; color: #555; }
+      #js_content p {
+        font-family: "Songti SC", "SimSun", serif;
+        font-size: 15px;
+        line-height: 1.9;
+        text-indent: 2em;
+      }
+      #js_content h2 {
+        font-family: "Heiti SC", "Microsoft YaHei", sans-serif;
+        font-size: 19px;
+        margin-top: 30px;
+      }
+      #js_content h3 {
+        font-family: "Heiti SC", "Microsoft YaHei", sans-serif;
+        font-size: 16px;
+      }
+      #js_content img { display: block; max-width: 100%; margin: 20px auto; }
+      #js_content table { border-collapse: collapse; width: 100%; font-size: 12px; }
+      #js_content th, #js_content td { border: 1px solid #bbb; padding: 6px 8px; }
+    </style>
+  </head>
+  <body>
+    <div class="bar">
+      <div><b>论文版式预览</b> <span>依据中文科技期刊常见编排惯例</span></div>
+      <button id="reopen">重新打开阅读器</button>
+    </div>
+
+    <div id="js_article">
+      <h1 id="activity-name">面向中文科技期刊的自动排版方法研究</h1>
+      <div class="meta rich_media_meta_list">
+        <span id="js_author_name">张三，李四</span>
+        <span id="js_name">示例大学 信息科学学院，北京 100000</span>
+        <span id="publish_time">2026年12月9日</span>
+      </div>
+
+      <div id="js_content">
+        <p>
+          <strong>摘要：</strong>针对中文科技期刊稿件在网页端阅读时层级不清、图表题注位置不统一的问题，
+          提出一种基于内容结构的自动排版方法。该方法识别标题、作者、摘要、关键词、图表与参考文献，
+          并按照国内期刊常用规范重新组织版式。实验结果表明，该方法能够在不修改原文内容的前提下，
+          提高长文的阅读连续性与图表定位效率。
+        </p>
+        <p><strong>关键词：</strong>自动排版；科技期刊；图表题注；阅读模式；版式规范</p>
+
+        <h2>1 引言</h2>
+        <p>
+          科技论文的版式不仅影响阅读体验，也影响审稿人与读者对信息层级的判断。国内期刊通常要求题名简明，
+          作者与单位置于题名下方，摘要与关键词紧随其后，正文层次标题使用阿拉伯数字连续编号。
+        </p>
+        <p>
+          网页端论文常常缺少统一的段落缩进、图表题注与参考文献样式。本文将这些约束抽象为可配置的版式规则，
+          在阅读模式中自动应用，使同一篇文章在不同设备上保持一致的阅读结构。
+        </p>
+
+        <h2>2 方法</h2>
+        <h3>2.1 结构识别</h3>
+        <p>
+          首先识别文章题名、作者、单位、摘要与关键词，再根据正文标题层级建立目录。图表采用先见文字后见图表的原则，
+          图题置于图下方，表题置于表上方，表格优先使用三线表。
+        </p>
+        <p>
+          如图1所示，系统由内容提取、结构识别、版式映射与页面渲染四个阶段组成。各阶段之间保持松耦合，
+          便于针对不同期刊模板扩展规则。
+        </p>
+        <p>
+          <img
+            alt="系统总体架构"
+            src="data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='520' viewBox='0 0 1200 520'%3E%3Crect width='1200' height='520' fill='%23faf9f6'/%3E%3Cg font-family='PingFang SC' font-size='28' text-anchor='middle'%3E%3Crect x='70' y='210' width='210' height='90' rx='4' fill='%23fff' stroke='%23555'/%3E%3Ctext x='175' y='264'%3E内容提取%3C/text%3E%3Crect x='350' y='210' width='210' height='90' rx='4' fill='%23fff' stroke='%23555'/%3E%3Ctext x='455' y='264'%3E结构识别%3C/text%3E%3Crect x='630' y='210' width='210' height='90' rx='4' fill='%23fff' stroke='%23555'/%3E%3Ctext x='735' y='264'%3E版式映射%3C/text%3E%3Crect x='910' y='210' width='210' height='90' rx='4' fill='%23fff' stroke='%23555'/%3E%3Ctext x='1015' y='264'%3E页面渲染%3C/text%3E%3C/g%3E%3Cg stroke='%23555' stroke-width='2'%3E%3Cpath d='M280 255h55M560 255h55M840 255h55'/%3E%3Cpath d='M330 248l10 7-10 7M610 248l10 7-10 7M890 248l10 7-10 7' fill='none'/%3E%3C/g%3E%3C/svg%3E"
+          />
+        </p>
+        <p>
+          表1给出了三个样例页面在应用版式规则前后的段落数与图表题注完整率。可以看到，统一题注位置后，
+          图表与正文的对应关系更加清晰。
+        </p>
+        <table>
+          <caption>样例页面版式处理结果</caption>
+          <thead>
+            <tr><th>样例</th><th>处理前段落数</th><th>处理后段落数</th><th>题注完整率</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>期刊主页</td><td>38</td><td>42</td><td>92%</td></tr>
+            <tr><td>学位论文</td><td>126</td><td>131</td><td>96%</td></tr>
+            <tr><td>会议论文</td><td>57</td><td>60</td><td>94%</td></tr>
+          </tbody>
+        </table>
+
+        <h2>3 结论</h2>
+        <p>
+          本文实现的论文版式仅改变呈现方式，不修改原文。标题、作者、摘要、关键词、图表题注与参考文献
+          按照统一规则排列，读者仍可通过右上角的 Aa 面板调整字号、背景与版式。
+        </p>
+
+        <h2>参考文献</h2>
+        <p>[1] 国家教育委员会. 中国高等学校自然科学学报编排规范（修订版）[S]. 1998.</p>
+        <p>[2] 中国国家标准化管理委员会. GB/T 7713.2—2022 学术论文编写规则[S]. 北京: 中国标准出版社, 2022.</p>
+        <p>[3] 中国国家标准化管理委员会. GB/T 7714—2015 信息与文献 参考文献著录规则[S]. 北京: 中国标准出版社, 2015.</p>
+      </div>
+    </div>
+
+    <script src="shared/prefs.js"></script>
+    <script src="shared/theme.js"></script>
+    <script src="shared/ai.js"></script>
+    <script src="content/extract.js"></script>
+    <script src="content/reader.js"></script>
+    <script src="paper-preview.js"></script>
+  </body>
+</html>

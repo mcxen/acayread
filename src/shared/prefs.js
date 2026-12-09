@@ -105,7 +105,9 @@
     const prefs = Object.assign({}, ACAY.DEFAULTS, raw || {});
     if (!ACAY.THEMES.some((theme) => theme.id === prefs.theme)) prefs.theme = ACAY.DEFAULTS.theme;
     if (!ACAY.FONT_STACKS[prefs.fontFamily]) prefs.fontFamily = ACAY.DEFAULTS.fontFamily;
-    if (!["single", "book"].includes(prefs.layout)) prefs.layout = ACAY.DEFAULTS.layout;
+    if (!["single", "book", "paper"].includes(prefs.layout)) {
+      prefs.layout = ACAY.DEFAULTS.layout;
+    }
     if (!["none", "crisp", "soft", "warm", "mono"].includes(prefs.imageEnhance)) {
       prefs.imageEnhance = ACAY.DEFAULTS.imageEnhance;
     }

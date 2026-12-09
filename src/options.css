@@ -927,6 +927,53 @@ code {
   padding-right: 16px;
 }
 
+.previewCard.layout-paper .previewPage {
+  padding: 30px 26px 34px;
+  background: #fff;
+}
+
+.previewCard.layout-paper .previewKicker {
+  display: none;
+}
+
+.previewCard.layout-paper .previewTitle {
+  font-family: "Heiti SC", "Microsoft YaHei", sans-serif;
+  font-size: 20px;
+  line-height: 1.45;
+  text-align: center;
+  margin-bottom: 8px;
+}
+
+.previewCard.layout-paper .previewMeta {
+  text-align: center;
+  font-size: 9px;
+}
+
+.previewCard.layout-paper .previewRule {
+  margin: 14px 0 16px;
+  background: #222;
+}
+
+.previewCard.layout-paper .previewBody {
+  font-family: "Times New Roman", "Songti SC", "SimSun", serif;
+  font-size: 12px;
+  line-height: 1.78;
+}
+
+.previewCard.layout-paper .previewBody p {
+  text-indent: 2em;
+  text-align: justify;
+}
+
+.previewCard.layout-paper .previewImage {
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.previewCard.layout-paper .previewRail {
+  display: none;
+}
+
 .prLabel {
   font-size: 7.5px;
   letter-spacing: 0.2em;

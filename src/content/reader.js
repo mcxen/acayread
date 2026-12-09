@@ -667,6 +667,234 @@
     .toast.show { opacity: 1; transform: translate(-50%, 0); }
     .toast svg { vertical-align: -3px; margin-right: 4px; }
 
+    /* 论文版式：参考《中国高等学校自然科学学报编排规范》的常见做法 */
+    .ov.layout-paper {
+      --ar-bg: #f7f6f2;
+      --ar-fg: #111;
+      --ar-muted: #555;
+      --ar-line: #d8d4cb;
+      --ar-card: #f1efe9;
+      --ar-accent: #111;
+      --ar-font: "Times New Roman", "Songti SC", "SimSun", serif;
+    }
+    .ov.layout-paper .scroll { background: #e8e5de; }
+    .ov.layout-paper .stage {
+      display: block;
+      max-width: calc(var(--ar-width) + 154px);
+      padding: 28px 28px 64px;
+    }
+    .ov.layout-paper .article {
+      max-width: calc(var(--ar-width) + 74px);
+      margin: 0 auto;
+      padding: 62px 76px 84px;
+      background: #fff;
+      border: 1px solid #d9d5cc;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, .05);
+      font-family: "Times New Roman", "Songti SC", "SimSun", serif;
+    }
+    .ov.layout-paper .rail { display: none; }
+    .ov.layout-paper .kicker { display: none; }
+    .ov.layout-paper .title {
+      font-family: "Heiti SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1.45;
+      letter-spacing: 0;
+      text-align: center;
+      margin: 0 0 10px;
+    }
+    .ov.layout-paper .meta {
+      justify-content: center;
+      gap: 4px 12px;
+      font-size: 12px;
+      line-height: 1.7;
+      color: #333;
+    }
+    .ov.layout-paper .meta .author { color: #111; font-weight: 400; }
+    .paperMeta { display: none; }
+    .ov.layout-paper .meta { display: none; }
+    .ov.layout-paper .paperMeta {
+      display: block;
+      margin: 0 0 12px;
+      text-align: center;
+    }
+    .paperAuthors {
+      color: #111;
+      font-size: 14px;
+      line-height: 1.7;
+    }
+    .paperAffiliation,
+    .paperDate {
+      margin-top: 2px;
+      color: #333;
+      font-size: 12px;
+      line-height: 1.7;
+    }
+    .ov.layout-paper .rule {
+      height: 1px;
+      margin: 16px 0 20px;
+      background: #222;
+    }
+    .ov.layout-paper .rule::before { display: none; }
+    .ov.layout-paper .summary {
+      margin: 0 0 10px;
+      padding: 12px 16px;
+      border: 0;
+      border-left: 0;
+      border-radius: 0;
+      background: #f7f6f2;
+      font-size: 12px;
+      line-height: 1.8;
+    }
+    .ov.layout-paper .summaryLabel {
+      display: inline;
+      margin: 0;
+      color: #111;
+      font-family: "Heiti SC", "Microsoft YaHei", sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0;
+      text-transform: none;
+    }
+    .ov.layout-paper .summaryLabel::after { content: "："; }
+    .ov.layout-paper .summaryText {
+      display: inline;
+      margin: 0;
+      color: #222;
+      font-size: 12px;
+      line-height: 1.8;
+    }
+    .ov.layout-paper .paperKeywords {
+      display: block;
+      margin: 0 0 18px;
+      color: #222;
+      font-size: 12px;
+      line-height: 1.8;
+    }
+    .ov.layout-paper .paperKeywords[hidden] { display: none; }
+    .ov.layout-paper .paperKeywords b {
+      font-family: "Heiti SC", "Microsoft YaHei", sans-serif;
+      font-weight: 700;
+    }
+    .ov.layout-paper .content {
+      font-family: "Times New Roman", "Songti SC", "SimSun", serif;
+      font-size: 14px;
+      line-height: 1.8;
+      letter-spacing: 0;
+      text-align: justify;
+      color: #111;
+    }
+    .ov.layout-paper .content p {
+      margin: 0 0 .28em;
+      text-indent: 2em;
+    }
+    .ov.layout-paper .content h2 {
+      margin: 1.5em 0 .55em;
+      font-family: "Heiti SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+      text-indent: 0;
+    }
+    .ov.layout-paper .content h3 {
+      margin: 1.25em 0 .45em;
+      font-family: "Heiti SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      text-indent: 0;
+    }
+    .ov.layout-paper .content h4 {
+      margin: 1.1em 0 .4em;
+      font-size: 14px;
+      font-weight: 700;
+      text-indent: 0;
+    }
+    .ov.layout-paper .content blockquote {
+      margin: 10px 0;
+      padding: 8px 12px;
+      border-left: 0;
+      border-radius: 0;
+      background: #f7f6f2;
+      font-size: 13px;
+    }
+    .ov.layout-paper .content ul,
+    .ov.layout-paper .content ol { margin: .7em 0 .9em; }
+    .ov.layout-paper .content li { margin: .15em 0; }
+    .ov.layout-paper .content img {
+      max-width: 100%;
+      max-height: 520px;
+      border-radius: 0;
+      box-shadow: none;
+      filter: none;
+    }
+    .ov.layout-paper .content p > img { margin: 12px auto; }
+    .ov.layout-paper .paper-figure {
+      margin: 16px 0 18px;
+      text-align: center;
+      break-inside: avoid;
+    }
+    .ov.layout-paper .paper-figure img {
+      margin: 0 auto;
+      max-width: 100%;
+      max-height: 500px;
+    }
+    .ov.layout-paper .paper-caption {
+      display: block;
+      margin-top: 5px;
+      color: #222;
+      font-family: "Times New Roman", "Songti SC", "SimSun", serif;
+      font-size: 12px;
+      line-height: 1.6;
+      text-align: center;
+    }
+    .ov.layout-paper .paper-table-wrap {
+      margin: 14px 0 18px;
+      overflow-x: auto;
+      break-inside: avoid;
+    }
+    .ov.layout-paper .paper-table-caption {
+      margin-bottom: 4px;
+      color: #111;
+      font-family: "Heiti SC", "Microsoft YaHei", sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      text-align: center;
+    }
+    .ov.layout-paper table {
+      width: 100%;
+      border-collapse: collapse;
+      border-top: 1.5px solid #111;
+      border-bottom: 1.5px solid #111;
+      font-size: 12px;
+      line-height: 1.55;
+    }
+    .ov.layout-paper thead th {
+      border-top: 0;
+      border-bottom: 1px solid #111;
+      background: transparent;
+      font-weight: 600;
+    }
+    .ov.layout-paper th,
+    .ov.layout-paper td {
+      padding: 5px 8px;
+      border-left: 0;
+      border-right: 0;
+    }
+    .ov.layout-paper .paper-references {
+      margin-top: 8px;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+    .ov.layout-paper .paper-references p {
+      margin: 0 0 .25em;
+      padding-left: 2em;
+      text-indent: -2em;
+    }
+    .ov.layout-paper .paper-references-title { margin-top: 1.6em; }
+    .ov.layout-paper .paper-inline-meta { display: none; }
+    .ov.layout-paper .endmark,
+    .ov.layout-paper .appendix,
+    .ov.layout-paper .foot { display: none; }
+
     @media (max-width: 1100px) {
       .stage { display: block; max-width: calc(var(--ar-width) + 68px); padding: 0 28px; }
       .article { max-width: var(--ar-width); margin: 0 auto; padding: 48px 0 100px; }
@@ -687,6 +915,13 @@
       .lbNav { display: none; }
       .drawer { width: 100%; border: 0; }
       .tool { min-width: 30px; padding: 0 6px; }
+      .ov.layout-paper .stage { padding: 10px 8px 40px; }
+      .ov.layout-paper .article {
+        padding: 34px 22px 56px;
+        border: 0;
+        box-shadow: none;
+      }
+      .ov.layout-paper .title { font-size: 23px; }
     }
 
     @media print {
@@ -698,6 +933,13 @@
       .content a { color: #000; border: 0; }
       .content img { box-shadow: none !important; filter: none !important; max-width: 100% !important; page-break-inside: avoid; }
       .content h1, .content h2, .content h3 { page-break-after: avoid; }
+      .ov.layout-paper .scroll { background: #fff; }
+      .ov.layout-paper .article {
+        max-width: none;
+        padding: 0;
+        border: 0;
+        box-shadow: none;
+      }
     }
   `;
 
@@ -721,11 +963,17 @@
               <div class="kicker"><span class="dot"></span><span class="kickerText"></span></div>
               <h1 class="title"></h1>
               <div class="meta"></div>
+            <div class="paperMeta">
+              <div class="paperAuthors"></div>
+              <div class="paperAffiliation"></div>
+              <div class="paperDate"></div>
+            </div>
               <div class="rule"></div>
               <section class="summary" hidden>
                 <div class="summaryLabel">摘要</div>
                 <p class="summaryText"></p>
               </section>
+              <div class="paperKeywords" hidden><b>关键词：</b><span></span></div>
               <div class="content"></div>
               <div class="endmark">· 完 ·</div>
               <section class="appendix">
@@ -769,7 +1017,7 @@
             </section>
             <section class="group">
               <h4>排版</h4>
-              <div class="row"><span>版式</span><div class="segmented"><button data-layout="single">单栏</button><button data-layout="book">双栏 · 书籍</button></div></div>
+              <div class="row"><span>版式</span><div class="segmented"><button data-layout="single">单栏</button><button data-layout="book">双栏</button><button data-layout="paper">论文</button></div></div>
               <div class="row"><span>字号</span><div class="stepper"><button data-act="font-down">−</button><b data-value="fontSize"></b><button data-act="font-up">+</button></div></div>
               <div class="row"><span>行高</span><input type="range" data-pref="lineHeight" min="1.4" max="2.4" step="0.05"><output></output></div>
               <div class="row"><span>页宽</span><input type="range" data-pref="pageWidth" min="520" max="980" step="10"><output></output></div>
@@ -966,7 +1214,11 @@
           : Promise.resolve({ enabled: false, auto: false })
       ])
         .then(([prefs, theme, aiConfig]) => {
-          state.prefs = prefs;
+          state.prefs = window.__ACAY_PREVIEW_PREFS__
+            ? ACAY.normalizePrefs(
+                Object.assign({}, prefs, window.__ACAY_PREVIEW_PREFS__)
+              )
+            : prefs;
           state.theme = theme;
           state.themeLoaded = true;
           state.aiConfig = aiConfig;
@@ -1052,6 +1304,7 @@
       span.textContent = "网页正文";
       meta.appendChild(span);
     }
+    renderPaperMeta();
     const origin = el("a.origin");
     origin.href = article.canonical || location.href;
 
@@ -1118,6 +1371,153 @@
       normalized === (state.article.title || "").replace(/\s+/g, "");
     summary.hidden = duplicate;
     text.textContent = description;
+  }
+
+  function renderPaperMeta() {
+    if (!state.article || !state.ov) return;
+    const authors = (state.article.author || "").trim();
+    const affiliation = /大学|学院|研究院|研究所|实验室|中心|医院|公司|学校|系/.test(
+      state.article.account || ""
+    )
+      ? state.article.account.trim()
+      : "";
+    const date = (state.article.published || "").trim();
+    const authorsNode = el(".paperAuthors");
+    const affiliationNode = el(".paperAffiliation");
+    const dateNode = el(".paperDate");
+    if (authorsNode) {
+      authorsNode.textContent = authors;
+      authorsNode.style.display = authors ? "" : "none";
+    }
+    if (affiliationNode) {
+      affiliationNode.textContent = affiliation;
+      affiliationNode.style.display = affiliation ? "" : "none";
+    }
+    if (dateNode) {
+      dateNode.textContent = date;
+      dateNode.style.display = date ? "" : "none";
+    }
+  }
+
+  function paperInlineValue(pattern) {
+    const paragraph = Array.from(state.content.querySelectorAll("p")).find(
+      (node) => pattern.test(ACAY.utils.textOf(node))
+    );
+    if (!paragraph) return "";
+    const text = ACAY.utils.textOf(paragraph);
+    paragraph.classList.add("paper-inline-meta");
+    return text.replace(pattern, "").trim();
+  }
+
+  function getPaperKeywords() {
+    const inline = paperInlineValue(/^(关键词|关键字|keywords?)\s*[:：]\s*/i);
+    const meta = (state.article.keywords || "")
+      .split(/[;,；，、]/)
+      .map((item) => item.trim())
+      .filter(Boolean);
+    if (meta.length) return meta.slice(0, 10);
+    return inline
+      ? inline
+          .split(/[；;，,、]/)
+          .map((item) => item.trim())
+          .filter(Boolean)
+          .slice(0, 10)
+      : [];
+  }
+
+  function applyPaperMetadata(isPaper) {
+    const keywordBox = el(".paperKeywords");
+    if (!isPaper) {
+      if (keywordBox) keywordBox.hidden = true;
+      return;
+    }
+    const keywords = getPaperKeywords();
+    if (keywordBox) {
+      keywordBox.hidden = !keywords.length;
+      if (keywords.length) {
+        setText(".paperKeywords span", keywords.join("；"));
+      }
+    }
+    const summary = el(".summary");
+    const text = el(".summaryText");
+    const inlineAbstract = paperInlineValue(/^(摘要|abstract)\s*[:：]\s*/i);
+    if (summary && summary.hidden) {
+      if (inlineAbstract.length >= 12) {
+        summary.hidden = false;
+        text.textContent = inlineAbstract;
+      }
+    }
+  }
+
+  function decoratePaperContent() {
+    if (!state.content) return;
+    let figureNumber = 0;
+    Array.from(state.content.querySelectorAll("p.acay-figure, figure")).forEach(
+      (node) => {
+        const image = node.querySelector("img");
+        if (!image) return;
+        let figure = node.tagName === "FIGURE" ? node : null;
+        if (!figure) {
+          figure = document.createElement("figure");
+          figure.className = "paper-figure";
+          node.replaceWith(figure);
+          figure.appendChild(image);
+        }
+        figure.classList.add("paper-figure");
+        let caption = figure.querySelector("figcaption");
+        if (!caption) {
+          caption = document.createElement("figcaption");
+          figure.appendChild(caption);
+        }
+        caption.classList.add("paper-caption");
+        const existing = ACAY.utils.textOf(caption);
+        const alt = (image.getAttribute("alt") || "").trim();
+        figureNumber += 1;
+        if (/^图\s*\d+/.test(existing)) return;
+        const text = existing || (/^(图片|image|photo)$/i.test(alt) ? "" : alt);
+        caption.textContent = `图 ${figureNumber}${text ? `  ${text}` : ""}`;
+      }
+    );
+
+    let tableNumber = 0;
+    Array.from(state.content.querySelectorAll(".acay-table-wrap")).forEach(
+      (wrapper) => {
+        if (wrapper.classList.contains("paper-table-wrap")) return;
+        wrapper.classList.add("paper-table-wrap");
+        const table = wrapper.querySelector("table");
+        if (!table) return;
+        const nativeCaption = table.querySelector("caption");
+        const captionText = nativeCaption
+          ? ACAY.utils.textOf(nativeCaption)
+          : "";
+        if (nativeCaption) nativeCaption.remove();
+        const caption = document.createElement("div");
+        caption.className = "paper-table-caption";
+        tableNumber += 1;
+        caption.textContent = `表 ${tableNumber}${captionText ? `  ${captionText}` : ""}`;
+        wrapper.insertBefore(caption, table);
+      }
+    );
+
+    Array.from(state.content.querySelectorAll("h1,h2,h3,h4")).forEach(
+      (heading) => {
+        const text = ACAY.utils.textOf(heading);
+        if (!/^(参考文献|references?)$/i.test(text)) return;
+        if (heading.nextElementSibling?.classList.contains("paper-references")) {
+          return;
+        }
+        heading.classList.add("paper-references-title");
+        const section = document.createElement("section");
+        section.className = "paper-references";
+        heading.after(section);
+        let next = section.nextElementSibling;
+        while (next && !/^H[1-4]$/.test(next.tagName)) {
+          const following = next.nextElementSibling;
+          section.appendChild(next);
+          next = following;
+        }
+      }
+    );
   }
 
   function renderAppendix() {
@@ -1494,6 +1894,20 @@
       }
     });
 
+    const isPaper = prefs.layout === "paper";
+    if (isPaper) {
+      ov.style.setProperty("--ar-bg", "#f7f6f2");
+      ov.style.setProperty("--ar-fg", "#111111");
+      ov.style.setProperty("--ar-muted", "#555555");
+      ov.style.setProperty("--ar-line", "#d8d4cb");
+      ov.style.setProperty("--ar-card", "#f1efe9");
+      ov.style.setProperty("--ar-accent", "#111111");
+      ov.style.setProperty(
+        "--ar-font",
+        '"Times New Roman", "Songti SC", "SimSun", serif'
+      );
+    }
+
     const filters = [];
     if (prefs.imageBrightness !== 100) filters.push(`brightness(${prefs.imageBrightness}%)`);
     if (prefs.imageContrast !== 100) filters.push(`contrast(${prefs.imageContrast}%)`);
@@ -1519,7 +1933,13 @@
     }
     ov.classList.toggle("layout-book", prefs.layout === "book");
     ov.classList.toggle("layout-single", prefs.layout === "single");
-    ov.classList.toggle("hide-rail", prefs.layout === "single" || !prefs.showToc);
+    ov.classList.toggle("layout-paper", isPaper);
+    ov.classList.toggle(
+      "hide-rail",
+      prefs.layout === "single" || isPaper || !prefs.showToc
+    );
+    applyPaperMetadata(isPaper);
+    if (isPaper) decoratePaperContent();
     const appendix = el(".appendix");
     if (appendix && state.article) appendix.hidden = !prefs.showAppendix;
     if (state.shadow) {
@@ -1951,6 +2371,7 @@
       const style = document.createElement("style");
       style.id = "acayread-print-style";
       style.textContent = `
+        @page { size: A4; margin: 25mm; }
         @media print {
           body > *:not(#${HOST_ID}) { display: none !important; }
           html, body { overflow: visible !important; background: #fff !important; height: auto !important; }

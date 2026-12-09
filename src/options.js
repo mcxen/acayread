@@ -78,7 +78,11 @@
   function applyPreview() {
     const prefs = state.prefs;
     const theme = ACAY.themeById(prefs.theme);
-    preview.classList.toggle("layout-book", prefs.layout === "book" && prefs.showToc);
+    preview.classList.toggle(
+      "layout-book",
+      prefs.layout === "book" && prefs.showToc
+    );
+    preview.classList.toggle("layout-paper", prefs.layout === "paper");
     preview.style.setProperty("--p-bg", theme.bg);
     preview.style.setProperty("--p-fg", theme.fg);
     preview.style.setProperty("--p-muted", theme.muted);

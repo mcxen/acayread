@@ -11,6 +11,7 @@
 - **正文提取与净化**：移除广告、导航、二维码、底部互动、相关推荐和无关浮层。
 - **微信文章深度适配**：识别标题、公众号、作者、发布时间、IP 属地与 `#js_content` 正文，处理 `data-src` 懒加载图片。
 - **双栏书籍版式**：左侧为标题、摘要、正文与附录，右侧为粘性标题 / 目录导航和阅读进度；一键切回单栏。
+- **论文版式**：按中文科技期刊常见编排规则重排题名、作者、摘要、关键词、正文层级、图题、三线表与参考文献；论文示例见 `src/paper-preview.html`。
 - **可调阅读宽度**：字号、行高、页宽、段距、字距、首行缩进、两端对齐均可调。
 - **四种主题**：纸白、米黄、护眼绿、深色。
 - **图片统一排版**：统一最大宽度、最大高度、圆角、阴影；批量调整亮度、对比度和增强预设；点击进入灯箱，可缩放、切换、单张下载或批量下载全文图片。
@@ -30,6 +31,8 @@
 | 深色主题 | 图片灯箱 |
 | --- | --- |
 | ![](store/screenshots/03-reader-dark.png) | ![](store/screenshots/04-reader-lightbox.png) |
+
+![论文版式](store/screenshots/05-paper.png)
 
 ## 安装
 
@@ -122,6 +125,7 @@ npx @puppeteer/browsers install chrome@stable
 - [权限说明](store/permissions.md)
 - [提交清单与审核备注](store/SUBMISSION.md)
 - [设计规则](DESIGN.md)
+- [论文版式规范与实现](docs/PAPER-STYLE.md)
 
 ## Roadmap
 

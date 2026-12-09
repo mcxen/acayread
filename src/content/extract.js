@@ -224,6 +224,9 @@
       published: textOf(doc.querySelector("#publish_time")) || "",
       location: textOf(doc.querySelector("#js_ip_wording")) || "",
       description: metaContent(doc, 'meta[name="description"]'),
+      keywords:
+        metaContent(doc, 'meta[name="keywords"]') ||
+        metaContent(doc, 'meta[property="article:tag"]'),
       canonical:
         metaContent(doc, 'meta[property="og:url"]') ||
         (doc.location ? doc.location.href : ""),
@@ -528,6 +531,9 @@
       description:
         metaContent(doc, 'meta[name="description"]') ||
         metaContent(doc, 'meta[property="og:description"]'),
+      keywords:
+        metaContent(doc, 'meta[name="keywords"]') ||
+        metaContent(doc, 'meta[property="article:tag"]'),
       canonical:
         linkHref(doc, 'link[rel="canonical"]') ||
         metaContent(doc, 'meta[property="og:url"]') ||

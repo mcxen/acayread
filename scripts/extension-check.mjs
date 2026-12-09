@@ -234,6 +234,53 @@ try {
     clip: { x: 0, y: 0, width: 1280, height: 800 }
   });
 
+  const paper = await browser.newPage();
+  await paper.goto(`chrome-extension://${extensionId}/src/paper-preview.html`, {
+    waitUntil: "networkidle0"
+  });
+  await paper.waitForSelector("#acayread-host", { timeout: 10000 });
+  await new Promise((resolve) => setTimeout(resolve, 700));
+  console.log(
+    "PAPER",
+    await paper.evaluate(() => {
+      const shadow = document.getElementById("acayread-host").shadowRoot;
+      return {
+        layout: shadow.querySelector(".ov").className,
+        titleAlign: getComputedStyle(shadow.querySelector(".title")).textAlign,
+        titleSize: getComputedStyle(shadow.querySelector(".title")).fontSize,
+        bodyFont: getComputedStyle(shadow.querySelector(".content")).fontFamily,
+        keywords: shadow.querySelector(".paperKeywords span")?.textContent,
+        figureCaption: shadow.querySelector(".paper-caption")?.textContent,
+        tableCaption: shadow.querySelector(".paper-table-caption")?.textContent,
+        references: shadow.querySelectorAll(".paper-references p").length,
+        railVisible:
+          getComputedStyle(shadow.querySelector(".rail")).display !== "none"
+      };
+    })
+  );
+  await paper.screenshot({
+    path: path.join(artifacts, "paper-preview-1280x800.png"),
+    clip: { x: 0, y: 0, width: 1280, height: 800 }
+  });
+  await paper.evaluate(() => {
+    const shadow = document.getElementById("acayread-host").shadowRoot;
+    shadow.querySelector(".paper-figure").scrollIntoView({ block: "center" });
+  });
+  await new Promise((resolve) => setTimeout(resolve, 400));
+  await paper.screenshot({
+    path: path.join(artifacts, "paper-figure-1280x800.png"),
+    clip: { x: 0, y: 0, width: 1280, height: 800 }
+  });
+  await paper.evaluate(() => {
+    const shadow = document.getElementById("acayread-host").shadowRoot;
+    shadow.querySelector(".paper-table-caption").scrollIntoView({ block: "center" });
+  });
+  await new Promise((resolve) => setTimeout(resolve, 400));
+  await paper.screenshot({
+    path: path.join(artifacts, "paper-table-1280x800.png"),
+    clip: { x: 0, y: 0, width: 1280, height: 800 }
+  });
+
   console.log({ extensionId, popupOpened });
 } finally {
   await browser.close();

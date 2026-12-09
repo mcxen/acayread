@@ -11,7 +11,7 @@
 
 ## 1.1.0 提交前补充
 
-- 构建包：`dist/acayread-1.1.0.zip`，SHA256 `fb7ca7e927825dab18ef9dc7d86edd536639ac67d6fc0c3ea43259186886497b`。
+- 构建包：`dist/acayread-1.1.0.zip`，SHA256 `fb0173e9e6c1c249621da7ac579c13d971acf7b0c7e6a93db4c83f4019fb945c`。
 - 新增可选 `optional_host_permissions`：`https://*/*`、`http://*/*`，仅用于用户配置的 AI 接口。
 - 新增 AI 目录：默认关闭；开启后标题、摘要与正文段落（默认最多约 12,000 字符）发送到用户指定的 API，不经过开发者服务器。
 - 新增 Theme Studio：主题 JSON + 受控 CSS 保存在本机 `chrome.storage.local`。
@@ -52,7 +52,7 @@ npm run build
 | 截图 2 | `store/screenshots/02-reader-settings.png` | 1280×800 |
 | 截图 3 | `store/screenshots/03-reader-dark.png` | 1280×800 |
 | 截图 4 | `store/screenshots/04-reader-lightbox.png` | 1280×800 |
-| 截图 5 | `store/screenshots/05-reader-single.png` | 1280×800 |
+| 截图 5 | `store/screenshots/05-paper.png` | 1280×800 |
 | 小型宣传图 | `store/promo-440x280.png` | 440×280 PNG |
 
 ## 4. 隐私权规范（Privacy practices）

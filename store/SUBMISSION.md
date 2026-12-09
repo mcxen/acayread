@@ -19,7 +19,7 @@ npm run build
 | 语言 | 简体中文 |
 | 主页 | https://github.com/mcxen/acayread |
 | 支持 | https://github.com/mcxen/acayread/issues |
-| 隐私政策 | https://mcxen.github.io/acayread/privacy.html |
+| 隐私政策 | https://b.xpai.uk/acayread/privacy.html |
 
 ## 3. 图片素材
 
@@ -51,7 +51,7 @@ npm run build
 - 是否使用远程代码：**否**
 - 是否包含广告：**否**
 - 是否面向儿童：**否**
-- 隐私政策 URL：`https://mcxen.github.io/acayread/privacy.html`
+- 隐私政策 URL：`https://b.xpai.uk/acayread/privacy.html`
 
 ### 数据处理说明（给审核员）
 

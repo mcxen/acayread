@@ -108,7 +108,7 @@ npx @puppeteer/browsers install chrome@stable
 
 镜月阅读不收集、不上传、不出售任何用户数据。页面内容只在当前标签页内处理，阅读偏好通过 `chrome.storage.sync` 保存在你的 Chrome 同步空间。
 
-完整政策：[PRIVACY.md](PRIVACY.md) · 在线版：<https://mcxen.github.io/acayread/privacy.html>
+完整政策：[PRIVACY.md](PRIVACY.md) · 在线版：<https://b.xpai.uk/acayread/privacy.html>
 
 ## 上架资料
 

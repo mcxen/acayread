@@ -70,7 +70,7 @@ https://github.com/mcxen/acayread/issues
 
 ## 隐私政策
 
-https://mcxen.github.io/acayread/privacy.html
+https://b.xpai.uk/acayread/privacy.html
 
 ## 搜索关键词
 

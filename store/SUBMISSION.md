@@ -1,5 +1,15 @@
 # Chrome 应用商店提交清单
 
+## GitHub 开源 Release
+
+| 日期 | 版本 | 提交 | 标签 | Release | 产物状态 |
+| --- | --- | --- | --- | --- | --- |
+| 2026-12-10 | 1.2.0 | `a6dadac` | `v1.2.0` | [GitHub Release](https://github.com/mcxen/acayread/releases/tag/v1.2.0) | 已核验：Chrome ZIP、Firefox XPI、360 / Edge / Opera ZIP、SHA256SUMS |
+
+- GitHub 直接下载已验证：`acayread-1.2.0.zip`，HTTP 200，102,222 字节。
+- tvv.tw 镜像已验证：最终返回同一资产，HTTP 200，102,222 字节。
+- 许可证：AGPL-3.0-only。
+
 ## 提交记录
 
 | 日期 | 版本 | 商品 ID | 状态 | 自动发布 |

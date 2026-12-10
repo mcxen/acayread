@@ -12,6 +12,12 @@
 
 也可以点击仓库首页绿色的 `Code` → `Download ZIP`，下载源码压缩包。源码压缩包同样可以直接作为未打包扩展加载，不需要先编译。
 
+如果 GitHub 下载较慢，可以使用 `tvv.tw` 镜像下载同一个 Release 资产：
+
+```text
+https://tvv.tw/https://github.com/mcxen/acayread/releases/download/v1.2.0/acayread-1.2.0.zip
+```
+
 ## 二、加载到浏览器
 
 1. 在地址栏打开 `chrome://extensions/`。

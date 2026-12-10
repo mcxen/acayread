@@ -1,5 +1,18 @@
 # AcayRead 镜月阅读
 
+[![Release](https://img.shields.io/github/v/release/mcxen/acayread?include_prereleases&label=release)](https://github.com/mcxen/acayread/releases/latest)
+[![AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](LICENSE)
+[![Tests](https://img.shields.io/badge/tests-21%20pass-brightgreen.svg)](tests)
+[![Chrome](https://img.shields.io/badge/Chrome-审核中-orange.svg)](https://chromewebstore.google.com/)
+[![Firefox AMO](https://img.shields.io/badge/Firefox-AMO%20审核中-yellow.svg)](https://addons.mozilla.org/)
+[![tvv.tw Mirror](https://img.shields.io/badge/tvv.tw-镜像下载-2f80ed.svg)](https://tvv.tw/https://github.com/mcxen/acayread/releases/download/v1.2.0/acayread-1.2.0.zip)
+
+**快速下载**
+
+[![Download GitHub Release](https://img.shields.io/badge/Download-GitHub%20Release-1f6feb?style=for-the-badge&logo=github&logoColor=white)](https://github.com/mcxen/acayread/releases/download/v1.2.0/acayread-1.2.0.zip)
+[![Download tvv.tw Mirror](https://img.shields.io/badge/Download-tvv.tw%20Mirror-2f80ed?style=for-the-badge&logo=googlechrome&logoColor=white)](https://tvv.tw/https://github.com/mcxen/acayread/releases/download/v1.2.0/acayread-1.2.0.zip)
+[![Download Source ZIP](https://img.shields.io/badge/Download-Source%20ZIP-24292f?style=for-the-badge&logo=github&logoColor=white)](https://github.com/mcxen/acayread/archive/refs/heads/main.zip)
+
 把网页读成一本书。一个专注于中文长阅读的 Chrome 扩展：提取正文、净化页面、统一图片，并提供可调宽度的单栏 / 双栏书籍版式。
 
 优先深度适配微信公众号文章（`mp.weixin.qq.com`），同时用通用正文识别算法支持新闻、博客与文档页面。
@@ -139,6 +152,7 @@ npx @puppeteer/browsers install chrome@stable
 - [跨平台上架状态](store/PLATFORMS.md)
 - [设计规则](DESIGN.md)
 - [论文版式规范与实现](docs/PAPER-STYLE.md)
+- [中文推广文章与社区路线](docs/PROMOTION.md)
 
 ## Roadmap
 

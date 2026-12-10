@@ -1,4 +1,5 @@
 if (typeof importScripts === "function" && !globalThis.ACAY) {
+  importScripts("shared/prefs.js");
   importScripts("shared/ai.js");
 }
 
@@ -161,14 +162,25 @@ async function downloadImages({ urls, folder }) {
 }
 
 function hasOriginPermission(origin) {
+  const origins = Array.isArray(origin) ? origin : [origin];
+  if (!chrome.permissions || !origins.length) {
+    return Promise.resolve(false);
+  }
   return new Promise((resolve) => {
-    if (!chrome.permissions || !origin) {
-      resolve(false);
-      return;
-    }
-    chrome.permissions.contains({ origins: [origin] }, (granted) =>
-      resolve(Boolean(granted))
-    );
+    let index = 0;
+    const next = () => {
+      if (index >= origins.length) {
+        resolve(false);
+        return;
+      }
+      const value = origins[index];
+      index += 1;
+      chrome.permissions.contains({ origins: [value] }, (granted) => {
+        if (granted) resolve(true);
+        else next();
+      });
+    };
+    next();
   });
 }
 
@@ -318,6 +330,72 @@ chrome.tabs.onUpdated.addListener((tabId, changeInfo) => {
   if (changeInfo.status === "loading") setBadge(tabId, false);
 });
 
+async function autoOpenFor(tabId, url) {
+  const host = ACAY.hostOf(url);
+  if (!host) return;
+  let rules;
+  try {
+    rules = await ACAY.readSiteRules();
+  } catch (error) {
+    return;
+  }
+  const rule = rules[host];
+  if (!rule || !rule.autoOpen) return;
+  let schemeOrigin = "";
+  try {
+    const parsed = new URL(url);
+    schemeOrigin = `${parsed.protocol}//${host}/*`;
+  } catch (error) {
+    return;
+  }
+  if (!(await hasOriginPermission(schemeOrigin))) return;
+  let response = await ping(tabId);
+  if (!response) {
+    try {
+      await ensureInjected(tabId);
+    } catch (error) {
+      return;
+    }
+    response = await ping(tabId);
+  }
+  if (!response || (response.state && response.state.open)) return;
+  try {
+    const result = await chrome.tabs.sendMessage(tabId, {
+      type: "ACAYREAD_AUTO_OPEN"
+    });
+    if (result && result.open) await setBadge(tabId, true);
+  } catch (error) {
+    /* page may still be settling */
+  }
+}
+
+chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
+  if (changeInfo.status !== "complete" || !tab || !tab.url) return;
+  autoOpenFor(tabId, tab.url);
+});
+
+async function setSiteAuto(message) {
+  const host = String(message.host || "").trim().toLowerCase();
+  if (!host) return { ok: false, message: "缺少站点信息" };
+  const origins = ACAY.siteOrigins(host);
+  if (message.on && !(await hasOriginPermission(origins))) {
+    return { ok: false, needPermission: true, host, origins };
+  }
+  const rules = await ACAY.readSiteRules();
+  const existing = rules[host];
+  const rule = ACAY.normalizeSiteRule({
+    host,
+    remember: existing ? existing.remember : true,
+    autoOpen: Boolean(message.on),
+    prefs: message.prefs || (existing && existing.prefs) || {},
+    updatedAt: Date.now()
+  });
+  if (!rule.remember && !rule.autoOpen) delete rules[host];
+  else rules[host] = rule;
+  await ACAY.writeSiteRules(rules);
+  return { ok: true, rule: rules[host] || null };
+}
+
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (!message || !message.type) return undefined;
 
@@ -334,6 +412,13 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message.type === "ACAYREAD_STATUS") {
     const tabId = message.tabId;
     ping(tabId).then((response) => sendResponse(response || { ok: false }));
+    return true;
+  }
+
+  if (message.type === "ACAYREAD_SITE_AUTO") {
+    setSiteAuto(message)
+      .then(sendResponse)
+      .catch((error) => sendResponse({ ok: false, message: String(error) }));
     return true;
   }
 
@@ -377,6 +462,16 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     chrome.tabs.create({
       url: chrome.runtime.getURL("src/options.html#ai")
     });
+    sendResponse({ ok: true });
+    return undefined;
+  }
+
+  if (message.type === "ACAYREAD_OPEN_OPTIONS") {
+    const path = String(message.path || "");
+    const safePath = /^src\/(options|studio)\.html(\?[^#]*)?$/.test(path)
+      ? path
+      : "src/options.html";
+    chrome.tabs.create({ url: chrome.runtime.getURL(safePath) });
     sendResponse({ ok: true });
     return undefined;
   }

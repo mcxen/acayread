@@ -36,6 +36,9 @@
     }" aria-hidden="true">${ICONS[name] || ""}</svg>`;
   }
 
+  const LAYOUTS = ["single", "book", "paper"];
+  const LAYOUT_NAMES = { single: "单栏", book: "双栏", paper: "论文" };
+
   const CSS = `
     :host { all: initial; }
     * { box-sizing: border-box; }
@@ -471,6 +474,7 @@
     .drawerBody::-webkit-scrollbar { width: 8px; }
     .drawerBody::-webkit-scrollbar-thumb { background: var(--ar-line); border-radius: 8px; }
     .group { padding: 18px 0; border-bottom: 1px solid var(--ar-line); }
+    .group[hidden] { display: none; }
     .group:last-child { border-bottom: 0; }
     .group h4 {
       margin: 0 0 14px;
@@ -484,6 +488,7 @@
       font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
       font-size: 13px; color: var(--ar-fg); opacity: .82;
     }
+    .row.siteRowLine > span:first-child { flex: 1 1 auto; white-space: nowrap; }
     .row output {
       flex: 0 0 46px; text-align: right;
       font-family: "PingFang SC", system-ui, sans-serif;
@@ -952,6 +957,7 @@
           <div class="barTitle"></div>
           <div class="tools">
             <button class="tool" data-act="toc" title="目录">${icon("toc")}<span class="label">目录</span></button>
+            <button class="tool" data-act="layout" title="点击切换版式">${icon("layout")}<span class="label layoutName">双栏</span></button>
             <button class="tool settingsToggle" data-act="settings" title="阅读设置">Aa</button>
             <button class="tool" data-act="export" title="导出">${icon("export")}</button>
             <button class="tool close" data-act="close" title="退出阅读模式（Esc）">${icon("close")}</button>
@@ -1071,6 +1077,14 @@
               </div>
               <p class="hint">需在设置页配置 OpenAI 兼容接口；失败时自动保留本地目录。</p>
             </section>
+            <section class="group siteGroup">
+              <h4>本站记忆</h4>
+              <div class="row"><span>当前站点</span><b class="siteHost">—</b></div>
+              <div class="row siteRowLine"><span>记住本站样式</span><span class="switch"><input type="checkbox" data-site="remember"></span></div>
+              <div class="row siteRowLine"><span>自动进入阅读</span><span class="switch"><input type="checkbox" data-site="auto"></span></div>
+              <button class="btn" data-act="clear-site">清除本站记忆</button>
+              <p class="hint">开启自动进入时，Chrome 会询问一次本站访问权限；授权后文章加载完成会自动排版。</p>
+            </section>
             <section class="group">
               <button class="btn danger" data-act="reset-all">恢复默认阅读设置</button>
               <p class="hint">快捷键：Esc 退出 · T 换主题 · +/− 调字号 · [ 目录</p>
@@ -1142,7 +1156,11 @@
     savedOverflow: "",
     savedHtmlOverflow: "",
     printStyle: null,
-    saveTimer: 0
+    saveTimer: 0,
+    siteRule: null,
+    siteRemember: false,
+    siteAuto: false,
+    siteSaveTimer: 0
   };
 
   function el(selector, scope) {
@@ -1211,14 +1229,22 @@
         ACAY.readActiveTheme().catch(() => null),
         typeof ACAY.readAiConfig === "function"
           ? ACAY.readAiConfig().catch(() => ({ enabled: false, auto: false }))
-          : Promise.resolve({ enabled: false, auto: false })
+          : Promise.resolve({ enabled: false, auto: false }),
+        ACAY.readSiteRules().catch(() => ({}))
       ])
-        .then(([prefs, theme, aiConfig]) => {
+        .then(([prefs, theme, aiConfig, siteRules]) => {
+          const host = ACAY.hostOf(location.href);
+          state.siteRule = (host && siteRules[host]) || null;
+          state.siteRemember = Boolean(state.siteRule && state.siteRule.remember);
+          state.siteAuto = Boolean(state.siteRule && state.siteRule.autoOpen);
+          const basePrefs = state.siteRule
+            ? Object.assign({}, prefs, state.siteRule.prefs)
+            : prefs;
           state.prefs = window.__ACAY_PREVIEW_PREFS__
             ? ACAY.normalizePrefs(
-                Object.assign({}, prefs, window.__ACAY_PREVIEW_PREFS__)
+                Object.assign({}, basePrefs, window.__ACAY_PREVIEW_PREFS__)
               )
-            : prefs;
+            : basePrefs;
           state.theme = theme;
           state.themeLoaded = true;
           state.aiConfig = aiConfig;
@@ -2014,6 +2040,21 @@
         button.classList.toggle("active", button.dataset.layout === state.prefs.layout);
       });
     }
+    const layoutName = el(".layoutName");
+    if (layoutName) layoutName.textContent = LAYOUT_NAMES[state.prefs.layout] || "版式";
+    syncSiteControls();
+  }
+
+  function syncSiteControls() {
+    if (!state.ov) return;
+    const host = ACAY.hostOf(location.href);
+    const group = el(".siteGroup");
+    if (group) group.hidden = !host;
+    setText(".siteHost", host || "—");
+    const remember = el('[data-site="remember"]');
+    if (remember) remember.checked = Boolean(state.siteRule && state.siteRule.remember);
+    const auto = el('[data-site="auto"]');
+    if (auto) auto.checked = Boolean(state.siteRule && state.siteRule.autoOpen);
   }
 
   function formatValue(key, value) {
@@ -2036,7 +2077,12 @@
     state.prefs = normalized;
     applyPrefs();
     syncControls();
-    scheduleSave({ [key]: normalized[key] });
+    if (!siteLocked()) scheduleSave({ [key]: normalized[key] });
+    persistSiteRule();
+  }
+
+  function siteLocked() {
+    return Boolean(state.siteRule && state.siteRule.remember);
   }
 
   function scheduleSave(patch) {
@@ -2050,7 +2096,106 @@
     state.prefs = ACAY.normalizePrefs(Object.assign({}, state.prefs, patch));
     applyPrefs();
     syncControls();
-    ACAY.writePrefs(patch);
+    if (!siteLocked()) ACAY.writePrefs(patch);
+    persistSiteRule();
+  }
+
+  function persistSiteRule() {
+    if (!state.siteRule || !state.siteRule.remember) return;
+    clearTimeout(state.siteSaveTimer);
+    state.siteSaveTimer = setTimeout(async () => {
+      const rules = await ACAY.readSiteRules();
+      const rule = ACAY.normalizeSiteRule(
+        Object.assign({}, state.siteRule, {
+          prefs: state.prefs,
+          remember: true,
+          updatedAt: Date.now()
+        })
+      );
+      if (!rule) return;
+      rules[rule.host] = rule;
+      await ACAY.writeSiteRules(rules);
+      state.siteRule = rule;
+    }, 420);
+  }
+
+  async function setSiteRemember(on) {
+    const host = ACAY.hostOf(location.href);
+    if (!host) {
+      toast("当前页面不支持站点记忆");
+      syncSiteControls();
+      return;
+    }
+    const rules = await ACAY.readSiteRules();
+    const existing = rules[host] || {};
+    const rule = ACAY.normalizeSiteRule({
+      host,
+      remember: Boolean(on),
+      autoOpen: Boolean(existing.autoOpen),
+      prefs: on ? state.prefs : existing.prefs || state.prefs,
+      updatedAt: Date.now()
+    });
+    if (!rule.remember && !rule.autoOpen) delete rules[host];
+    else rules[host] = rule;
+    await ACAY.writeSiteRules(rules);
+    state.siteRule = rules[host] || null;
+    syncSiteControls();
+    toast(on ? "已记住本站阅读样式" : "已停止记住本站样式");
+  }
+
+  async function setSiteAuto(on) {
+    const host = ACAY.hostOf(location.href);
+    if (!host) {
+      toast("当前页面不支持自动阅读");
+      syncSiteControls();
+      return;
+    }
+    let result = null;
+    try {
+      result = await chrome.runtime.sendMessage({
+        type: "ACAYREAD_SITE_AUTO",
+        host,
+        on: Boolean(on),
+        prefs: state.prefs
+      });
+    } catch (error) {
+      result = null;
+    }
+    if (on && result && result.needPermission) {
+      syncSiteControls();
+      toast("请在设置页授权本站访问后开启自动阅读");
+      chrome.runtime.sendMessage({
+        type: "ACAYREAD_OPEN_OPTIONS",
+        path: `src/options.html?site=${encodeURIComponent(host)}`
+      });
+      return;
+    }
+    if (!result || !result.ok) {
+      syncSiteControls();
+      toast((result && result.message) || "自动阅读设置失败");
+      return;
+    }
+    state.siteRule = result.rule || null;
+    syncSiteControls();
+    toast(on ? "文章加载后将自动进入阅读模式" : "已关闭本站自动阅读");
+  }
+
+  async function clearSiteRule() {
+    const host = ACAY.hostOf(location.href);
+    if (!host) return;
+    const rules = await ACAY.readSiteRules();
+    delete rules[host];
+    await ACAY.writeSiteRules(rules);
+    state.siteRule = null;
+    syncSiteControls();
+    toast("已清除本站记忆");
+  }
+
+  function cycleLayout() {
+    const index = LAYOUTS.indexOf(state.prefs.layout);
+    const next = LAYOUTS[(index + 1) % LAYOUTS.length];
+    updatePref("layout", next);
+    toast(`已切换为${LAYOUT_NAMES[next]}版式`);
   }
 
   function cycleTheme(direction) {
@@ -2421,8 +2566,10 @@
         cycleTheme(1);
         break;
       case "layout":
-        updatePref("layout", state.prefs.layout === "book" ? "single" : "book");
-        toast(state.prefs.layout === "book" ? "已切换为双栏书籍版式" : "已切换为单栏版式");
+        cycleLayout();
+        break;
+      case "clear-site":
+        clearSiteRule();
         break;
       case "studio":
         chrome.runtime.sendMessage({ type: "ACAYREAD_OPEN_STUDIO" });
@@ -2495,7 +2642,8 @@
         break;
       case "reset-all":
         state.prefs = ACAY.normalizePrefs(ACAY.DEFAULTS);
-        ACAY.writePrefs(ACAY.DEFAULTS);
+        if (siteLocked()) persistSiteRule();
+        else ACAY.writePrefs(ACAY.DEFAULTS);
         applyPrefs();
         syncControls();
         toast("已恢复默认设置");
@@ -2540,6 +2688,12 @@
         updatePref("theme", themeButton.dataset.themeId);
         return;
       }
+      const layoutButton = event.target.closest("[data-layout]");
+      if (layoutButton) {
+        updatePref("layout", layoutButton.dataset.layout);
+        toast(`已切换为${LAYOUT_NAMES[layoutButton.dataset.layout] || "新"}版式`);
+        return;
+      }
       if (event.target.closest(".scrim")) {
         closePanel();
         return;
@@ -2552,6 +2706,12 @@
     });
 
     state.ov.addEventListener("change", (event) => {
+      const siteInput = event.target.closest("[data-site]");
+      if (siteInput) {
+        if (siteInput.dataset.site === "remember") setSiteRemember(siteInput.checked);
+        else if (siteInput.dataset.site === "auto") setSiteAuto(siteInput.checked);
+        return;
+      }
       const input = event.target.closest("[data-pref]");
       if (!input) return;
       const key = input.dataset.pref;
@@ -2571,10 +2731,13 @@
       if (output) output.textContent = formatValue(key, value);
       state.prefs[key] = ACAY.clampPref(key, value);
       applyPrefs();
-      clearTimeout(state.saveTimer);
-      state.saveTimer = setTimeout(() => {
-        ACAY.writePrefs({ [key]: state.prefs[key] });
-      }, 220);
+      if (!siteLocked()) {
+        clearTimeout(state.saveTimer);
+        state.saveTimer = setTimeout(() => {
+          ACAY.writePrefs({ [key]: state.prefs[key] });
+        }, 220);
+      }
+      persistSiteRule();
     });
 
     el(".scroll").addEventListener("scroll", updateProgress, { passive: true });
@@ -2663,6 +2826,15 @@
     if (message.type === "ACAYREAD_TOGGLE") {
       const open = toggle();
       sendResponse({ ok: true, open, state: state.getState() });
+      return undefined;
+    }
+    if (message.type === "ACAYREAD_AUTO_OPEN") {
+      if (state.open) {
+        sendResponse({ ok: true, open: true, skipped: true });
+        return undefined;
+      }
+      openReader();
+      sendResponse({ ok: true, open: true, auto: true });
       return undefined;
     }
     if (message.type === "ACAYREAD_CLOSE") {

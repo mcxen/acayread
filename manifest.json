@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "AcayRead 镜月阅读",
   "short_name": "镜月阅读",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "一键把微信文章和任意网页变成干净、舒适的阅读版式，支持主题、字体、图片统一排版与导出。",
   "minimum_chrome_version": "116",
   "icons": {

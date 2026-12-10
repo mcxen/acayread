@@ -21,6 +21,11 @@
     config: null
   };
 
+  const sites = {
+    rules: {},
+    pending: ""
+  };
+
   const outputs = {
     fontSize: document.getElementById("fontSizeOut"),
     lineHeight: document.getElementById("lineHeightOut"),
@@ -757,12 +762,154 @@ ${schema}
     }
   }
 
+  function siteStatusText(rule) {
+    const bits = [];
+    if (rule.remember) bits.push("已记住版式");
+    if (rule.autoOpen) bits.push("自动进入");
+    return bits.length ? bits.join(" · ") : "未启用";
+  }
+
+  function showSiteNotice(text, warn) {
+    const node = document.getElementById("siteNotice");
+    if (!node) return;
+    node.hidden = !text;
+    node.textContent = text || "";
+    node.classList.toggle("warn", Boolean(warn));
+  }
+
+  function renderSites() {
+    const list = document.getElementById("siteList");
+    const empty = document.getElementById("siteEmpty");
+    if (!list) return;
+    const hosts = Object.keys(sites.rules).sort();
+    list.innerHTML = "";
+    empty.hidden = hosts.length > 0;
+    hosts.forEach((host) => {
+      const rule = sites.rules[host];
+      const row = document.createElement("div");
+      row.className = "siteRow";
+      row.dataset.host = host;
+      row.innerHTML = `
+        <div class="siteInfo"><b></b><small></small></div>
+        <div class="siteActions">
+          <label class="siteSwitch"><span>记住</span><span class="switch"><input type="checkbox" data-site-remember></span></label>
+          <label class="siteSwitch"><span>自动</span><span class="switch"><input type="checkbox" data-site-auto></span></label>
+          <button class="btn" type="button" data-site-remove>移除</button>
+        </div>`;
+      row.querySelector("b").textContent = host;
+      row.querySelector("small").textContent = siteStatusText(rule);
+      row.querySelector("[data-site-remember]").checked = rule.remember;
+      row.querySelector("[data-site-auto]").checked = rule.autoOpen;
+      list.appendChild(row);
+    });
+  }
+
+  async function updateSite(host, patch) {
+    const existing =
+      sites.rules[host] ||
+      ACAY.normalizeSiteRule({
+        host,
+        remember: false,
+        autoOpen: false,
+        prefs: state.prefs
+      });
+    if (patch.autoOpen === true) {
+      let granted = false;
+      try {
+        granted = await chrome.permissions.request({
+          origins: ACAY.siteOrigins(host)
+        });
+      } catch (error) {
+        granted = false;
+      }
+      if (!granted) {
+        showSiteNotice(`未授权 ${host}，自动进入没有开启。`, true);
+        renderSites();
+        return;
+      }
+    }
+    const next = ACAY.normalizeSiteRule({
+      host,
+      remember:
+        patch.autoOpen === true
+          ? true
+          : patch.remember !== undefined
+            ? patch.remember
+            : existing.remember,
+      autoOpen:
+        patch.autoOpen !== undefined ? patch.autoOpen : existing.autoOpen,
+      prefs: existing.prefs || state.prefs,
+      updatedAt: Date.now()
+    });
+    if (!next.remember && !next.autoOpen) delete sites.rules[host];
+    else sites.rules[host] = next;
+    await ACAY.writeSiteRules(sites.rules);
+    renderSites();
+    showSiteNotice(
+      next.autoOpen
+        ? `${host} 将在文章加载完成后自动进入阅读模式。`
+        : `${host} 的站点记忆已更新。`
+    );
+  }
+
+  function bindSites() {
+    const list = document.getElementById("siteList");
+    if (!list) return;
+    list.addEventListener("change", (event) => {
+      const row = event.target.closest(".siteRow");
+      if (!row) return;
+      if (event.target.matches("[data-site-auto]")) {
+        updateSite(row.dataset.host, { autoOpen: event.target.checked });
+      } else if (event.target.matches("[data-site-remember]")) {
+        updateSite(row.dataset.host, { remember: event.target.checked });
+      }
+    });
+    list.addEventListener("click", async (event) => {
+      const button = event.target.closest("[data-site-remove]");
+      if (!button) return;
+      const row = button.closest(".siteRow");
+      delete sites.rules[row.dataset.host];
+      await ACAY.writeSiteRules(sites.rules);
+      renderSites();
+      showSiteNotice(`已移除 ${row.dataset.host} 的站点记忆。`);
+    });
+  }
+
+  async function initSites() {
+    sites.rules = await ACAY.readSiteRules();
+    const requested = (
+      new URLSearchParams(location.search).get("site") || ""
+    ).toLowerCase();
+    if (requested && !sites.rules[requested]) {
+      sites.rules[requested] = ACAY.normalizeSiteRule({
+        host: requested,
+        remember: false,
+        autoOpen: false,
+        prefs: state.prefs
+      });
+      sites.pending = requested;
+      showSiteNotice(
+        `尚未授权 ${requested}。打开“自动”开关即可在浏览器弹窗中授权。`
+      );
+    }
+    renderSites();
+    bindSites();
+    if (requested) {
+      const panel = document.getElementById("sites");
+      panel.scrollIntoView({ behavior: "smooth", block: "start" });
+      navLinks.forEach((link) => {
+        link.classList.toggle("active", link.getAttribute("href") === "#sites");
+      });
+    }
+  }
+
   async function init() {
     state.prefs = await ACAY.readPrefs();
     renderThemes();
     syncInputs();
     applyPreview();
     await initAi();
+    await initSites();
     await initStudio();
     bind();
     document.getElementById("version").textContent = `v${ACAY.VERSION}`;

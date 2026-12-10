@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- |
 | 2026-12-09 | 1.0.0 | `eackflcfjpajmjbcmhjgeohoccemjgfn` | 待审核 | 已开启 |
 | 2026-12-09 | 1.1.0 | `eackflcfjpajmjbcmhjgeohoccemjgfn` | 本地完成，待 1.0.0 审核结束后提交 | — |
+| 2026-12-09 | 1.2.0 | `eackflcfjpajmjbcmhjgeohoccemjgfn` | 本地完成，待提交 | — |
 
 > 审核通过后会自动发布。商店详情页在审核通过前不可公开访问。
 
@@ -17,6 +18,14 @@
 - 新增 Theme Studio：主题 JSON + 受控 CSS 保存在本机 `chrome.storage.local`。
 - 提交时隐私权规范需勾选“网站内容”，并说明仅用于用户主动启用的 AI 目录；仍需勾选三项 Limited Use 声明。
 - 权限理由需补充 `optional_host_permissions` 的用途。
+
+## 1.2.0 变更
+
+- 构建包：`dist/acayread-1.2.0.zip`，SHA256 `e693818f3536e335611571bdece25e0d4328589d20381f0b86d58f5663bdbe7e`。
+- 修复阅读器版式按钮无响应，顶栏新增版式循环切换。
+- 新增站点记忆与自动进入阅读：按域名保存排版，已授权站点在页面加载完成后自动排版。
+- 新增 `chrome.storage.local` 站点规则，键名 `acayread.siteRules.v1`；不新增远程请求。
+- 权限说明沿用 1.1.0；自动进入复用 `optional_host_permissions`，仅在用户逐站点授权后生效。
 
 ## 其他平台
 

@@ -1,8 +1,9 @@
 (function (root) {
   const ACAY = (root.ACAY = root.ACAY || {});
 
-  ACAY.VERSION = "1.1.0";
+  ACAY.VERSION = "1.2.0";
   ACAY.NAME = "AcayRead 镜月阅读";
+  ACAY.SITE_RULES_KEY = "acayread.siteRules.v1";
 
   ACAY.THEMES = [
     {
@@ -151,6 +152,61 @@
   ACAY.writePrefs = function writePrefs(patch) {
     return new Promise((resolve) => {
       chrome.storage.sync.set(patch, () => resolve());
+    });
+  };
+
+  ACAY.hostOf = function hostOf(url) {
+    try {
+      const parsed = new URL(url);
+      if (!/^https?:$/.test(parsed.protocol)) return "";
+      return parsed.hostname.toLowerCase();
+    } catch (error) {
+      return "";
+    }
+  };
+
+  ACAY.siteOrigins = function siteOrigins(host) {
+    const clean = String(host || "").trim().toLowerCase();
+    if (!clean) return [];
+    return [`https://${clean}/*`, `http://${clean}/*`];
+  };
+
+  ACAY.normalizeSiteRule = function normalizeSiteRule(raw) {
+    if (!raw) return null;
+    const host = String(raw.host || "").trim().toLowerCase();
+    if (!host) return null;
+    return {
+      host,
+      remember: Boolean(raw.remember),
+      autoOpen: Boolean(raw.autoOpen),
+      prefs: ACAY.normalizePrefs(raw.prefs || {}),
+      updatedAt: Number(raw.updatedAt) || Date.now()
+    };
+  };
+
+  ACAY.readSiteRules = function readSiteRules() {
+    return new Promise((resolve) => {
+      chrome.storage.local.get(ACAY.SITE_RULES_KEY, (data) => {
+        const raw =
+          data && data[ACAY.SITE_RULES_KEY] && typeof data[ACAY.SITE_RULES_KEY] === "object"
+            ? data[ACAY.SITE_RULES_KEY]
+            : {};
+        const rules = {};
+        Object.keys(raw).forEach((host) => {
+          const rule = ACAY.normalizeSiteRule(raw[host]);
+          if (rule) rules[rule.host] = rule;
+        });
+        resolve(rules);
+      });
+    });
+  };
+
+  ACAY.writeSiteRules = function writeSiteRules(rules) {
+    return new Promise((resolve) => {
+      chrome.storage.local.set(
+        { [ACAY.SITE_RULES_KEY]: rules || {} },
+        () => resolve()
+      );
     });
   };
 

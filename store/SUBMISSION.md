@@ -4,7 +4,7 @@
 
 | 日期 | 版本 | 提交 | 标签 | Release | 产物状态 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-14 | 1.2.1 | `待发布` | `v1.2.1` | [GitHub Release](https://github.com/mcxen/acayread/releases/tag/v1.2.1) | 名称本地化修复包，待发布核验 |
+| 2026-12-14 | 1.2.1 | `bd9f7f9` | `v1.2.1` | [GitHub Release](https://github.com/mcxen/acayread/releases/tag/v1.2.1) | 已发布：Chrome ZIP、Firefox XPI、360 / Edge / Opera ZIP、源码包、SHA256SUMS |
 | 2026-12-10 | 1.2.0 | `a6dadac` | `v1.2.0` | [GitHub Release](https://github.com/mcxen/acayread/releases/tag/v1.2.0) | 已核验：Chrome ZIP、Firefox XPI、360 / Edge / Opera ZIP、SHA256SUMS |
 
 - GitHub 直接下载已验证：`acayread-1.2.0.zip`，HTTP 200，102,222 字节。
@@ -48,7 +48,7 @@
 
 | 平台 | 版本 | 状态 | 备注 |
 | --- | --- | --- | --- |
-| Firefox AMO | 1.2.1 | 已提交名称本地化修复版本，待审核 | 版本 ID `6855329`，源码包已上传；1.2.0 仍为当前上架版本 |
+| Firefox AMO | 1.2.1 | 已通过审核并上架 | 版本 ID `6855329`，文件 ID `5399364`，源码包已上传 |
 | Opera Add-ons | 1.1.0 | 未送审 | 条目 `310310`；图标上传接口 500 |
 | 360 安全浏览器 | 1.1.0 | 未提交 | 需主体实名认证 |
 | Microsoft Edge | 1.1.0 | 未提交 | 当前 Partner Center 账号无 Edge 工作区 |

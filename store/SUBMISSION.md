@@ -4,6 +4,7 @@
 
 | 日期 | 版本 | 提交 | 标签 | Release | 产物状态 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-14 | 1.2.2 | `d6992cc` | `v1.2.2` | [GitHub Release](https://github.com/mcxen/acayread/releases/tag/v1.2.2) | 已发布：Firefox XPI（`web-ext lint` 0 警告）、Chrome ZIP、360 / Edge / Opera ZIP、源码包、SHA256SUMS |
 | 2026-12-14 | 1.2.1 | `bd9f7f9` | `v1.2.1` | [GitHub Release](https://github.com/mcxen/acayread/releases/tag/v1.2.1) | 已发布：Chrome ZIP、Firefox XPI、360 / Edge / Opera ZIP、源码包、SHA256SUMS |
 | 2026-12-10 | 1.2.0 | `a6dadac` | `v1.2.0` | [GitHub Release](https://github.com/mcxen/acayread/releases/tag/v1.2.0) | 已核验：Chrome ZIP、Firefox XPI、360 / Edge / Opera ZIP、SHA256SUMS |
 
@@ -29,6 +30,12 @@
 - 新增 Theme Studio：主题 JSON + 受控 CSS 保存在本机 `chrome.storage.local`。
 - 提交时隐私权规范需勾选“网站内容”，并说明仅用于用户主动启用的 AI 目录；仍需勾选三项 Limited Use 声明。
 - 权限理由需补充 `optional_host_permissions` 的用途。
+
+## 1.2.2 变更
+
+- 性能与渲染优化：`textContent` 替代 `innerText`、单遍树统计、只读视觉标题扫描、基础样式表复用、`rAF` + 二分查找目录进度与正文 `content-visibility: auto`。
+- 设置页右侧实时预览重构：独立 Shadow DOM + `adoptedStyleSheets` 渲染，完整支持排版/图片/附录/论文元素及 Theme Studio 定制 CSS。
+- Firefox 与 Firefox Android 优化：后台补全 `src/shared/prefs.js`、`storage.sync` 本地兜底、Blob 导出、细滚动条、多页打印修复，以及清除模板 `innerHTML` 使 `web-ext lint` 达到 0 警告。
 
 ## 1.2.1 变更
 

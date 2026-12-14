@@ -4,7 +4,7 @@
 [![AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](LICENSE)
 [![Tests](https://img.shields.io/badge/tests-21%20pass-brightgreen.svg)](tests)
 [![Chrome](https://img.shields.io/badge/Chrome-审核中-orange.svg)](https://chromewebstore.google.com/)
-[![Firefox AMO](https://img.shields.io/badge/Firefox-AMO%201.2.1%20已通过-brightgreen.svg)](https://addons.mozilla.org/)
+[![Firefox AMO](https://img.shields.io/badge/Firefox-AMO%201.2.1%20已通过-brightgreen.svg)](https://addons.mozilla.org/zh-CN/firefox/addon/acayread-%E9%95%9C%E6%9C%88%E9%98%85%E8%AF%BB/)
 [![tvv.tw Mirror](https://img.shields.io/badge/tvv.tw-镜像下载-2f80ed.svg)](https://tvv.tw/https://github.com/mcxen/acayread/releases/download/v1.2.1/acayread-1.2.1.zip)
 
 **快速下载**

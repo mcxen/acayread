@@ -11,6 +11,7 @@
     "build": "node scripts/build.mjs",
     "build:firefox": "node scripts/build-firefox.mjs",
     "build:360": "node scripts/build-360.mjs",
+    "check:emails": "node scripts/check-no-personal-emails.mjs",
     "e2e": "node scripts/e2e.mjs"
   },
   "devDependencies": {

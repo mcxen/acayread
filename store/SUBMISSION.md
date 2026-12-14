@@ -53,9 +53,9 @@
 | 360 安全浏览器 | 1.1.0 | 未提交 | 需主体实名认证 |
 | Microsoft Edge | 1.1.0 | 未提交 | 当前 Partner Center 账号无 Edge 工作区 |
 
-开发者账号：`shewhen666@gmail.com`  
+开发者账号：GitHub 账号已私密处理  
 发布商：`AcayRead`  
-联系邮箱：`shewhen666@gmail.com`（已验证）
+联系入口：GitHub Issues
 
 ## 1. 上传包
 

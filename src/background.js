@@ -61,9 +61,13 @@ async function ensureInjected(tabId) {
     });
     return;
   }
+  const executeLegacy = chrome.tabs && chrome.tabs["executeScript"];
+  if (!executeLegacy) {
+    throw new Error("No scripting API available");
+  }
   for (const file of CONTENT_FILES) {
     await new Promise((resolve, reject) => {
-      chrome.tabs.executeScript(tabId, { file }, () => {
+      executeLegacy.call(chrome.tabs, tabId, { file }, () => {
         if (chrome.runtime.lastError) {
           reject(new Error(chrome.runtime.lastError.message));
           return;
@@ -75,13 +79,18 @@ async function ensureInjected(tabId) {
 }
 
 async function setBadge(tabId, active) {
+  if (!ACTION_API) return;
   try {
-    await ACTION_API.setBadgeText({ tabId, text: active ? "阅" : "" });
+    if (ACTION_API.setBadgeText) {
+      await ACTION_API.setBadgeText({ tabId, text: active ? "阅" : "" });
+    }
   } catch (error) {
     /* tab may be gone */
   }
   try {
-    await ACTION_API.setBadgeBackgroundColor({ tabId, color: "#8a6d3b" });
+    if (ACTION_API.setBadgeBackgroundColor) {
+      await ACTION_API.setBadgeBackgroundColor({ tabId, color: "#8a6d3b" });
+    }
   } catch (error) {
     /* tab may be gone */
   }
@@ -124,16 +133,45 @@ async function toggleTab(tabId) {
 }
 
 async function downloadText({ filename, text, mime }) {
-  const url = `data:${mime || "text/plain"};charset=utf-8,${encodeURIComponent(
-    String(text || "")
-  )}`;
-  const id = await chrome.downloads.download({
-    url,
-    filename: safeName(filename, "acayread.txt"),
-    saveAs: true,
-    conflictAction: "uniquify"
-  });
-  return { ok: Boolean(id) };
+  const safeFilename = safeName(filename, "acayread.txt");
+  const content = String(text || "");
+  const type = `${mime || "text/plain"};charset=utf-8`;
+  let blobUrl = "";
+  if (typeof URL !== "undefined" && typeof URL.createObjectURL === "function" && typeof Blob === "function") {
+    try {
+      blobUrl = URL.createObjectURL(new Blob([content], { type }));
+    } catch (error) {
+      blobUrl = "";
+    }
+  }
+  const url = blobUrl || `data:${type},${encodeURIComponent(content)}`;
+  try {
+    const id = await chrome.downloads.download({
+      url,
+      filename: safeFilename,
+      saveAs: true,
+      conflictAction: "uniquify"
+    });
+    if (blobUrl) {
+      setTimeout(() => {
+        try {
+          URL.revokeObjectURL(blobUrl);
+        } catch (error) {
+          /* ignore */
+        }
+      }, 60000);
+    }
+    return { ok: Boolean(id) };
+  } catch (error) {
+    if (blobUrl) {
+      try {
+        URL.revokeObjectURL(blobUrl);
+      } catch (revokeError) {
+        /* ignore */
+      }
+    }
+    throw error;
+  }
 }
 
 async function downloadImages({ urls, folder }) {
@@ -176,6 +214,10 @@ function hasOriginPermission(origin) {
       const value = origins[index];
       index += 1;
       chrome.permissions.contains({ origins: [value] }, (granted) => {
+        if (chrome.runtime && chrome.runtime.lastError) {
+          next();
+          return;
+        }
         if (granted) resolve(true);
         else next();
       });
@@ -304,27 +346,32 @@ async function testAi() {
   return { ok: true, model: config.model, reply: result.content.slice(0, 80) };
 }
 
-chrome.runtime.onInstalled.addListener(() => {
-  chrome.contextMenus.removeAll(() => {
-    chrome.contextMenus.create({
-      id: "acayread-open",
-      title: "用镜月阅读阅读此页",
-      contexts: ["page", "frame"]
+if (chrome.contextMenus) {
+  chrome.runtime.onInstalled.addListener(() => {
+    chrome.contextMenus.removeAll(() => {
+      if (chrome.runtime && chrome.runtime.lastError) return;
+      chrome.contextMenus.create({
+        id: "acayread-open",
+        title: "用镜月阅读阅读此页",
+        contexts: ["page", "frame"]
+      });
     });
   });
-});
 
-chrome.contextMenus.onClicked.addListener((info, tab) => {
-  if (info.menuItemId === "acayread-open" && tab && tab.id >= 0) {
-    toggleTab(tab.id);
-  }
-});
+  chrome.contextMenus.onClicked.addListener((info, tab) => {
+    if (info.menuItemId === "acayread-open" && tab && tab.id >= 0) {
+      toggleTab(tab.id);
+    }
+  });
+}
 
-chrome.commands.onCommand.addListener(async (command) => {
-  if (command !== "toggle-reader") return;
-  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-  if (tab && tab.id >= 0) await toggleTab(tab.id);
-});
+if (chrome.commands && chrome.commands.onCommand) {
+  chrome.commands.onCommand.addListener(async (command) => {
+    if (command !== "toggle-reader") return;
+    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    if (tab && tab.id >= 0) await toggleTab(tab.id);
+  });
+}
 
 chrome.tabs.onUpdated.addListener((tabId, changeInfo) => {
   if (changeInfo.status === "loading") setBadge(tabId, false);

@@ -86,7 +86,13 @@
               <div class="field">
                 <div class="fieldLabel">
                   <span>字号</span>
-                  <output id="fontSizeOut">19px</output>
+                  <div class="fontControlRight">
+                    <div class="fontStepper" role="group" aria-label="字号微调">
+                      <button type="button" data-font-step="-1" title="减小字号">−</button>
+                      <output id="fontSizeOut">19px</output>
+                      <button type="button" data-font-step="1" title="增大字号">+</button>
+                    </div>
+                  </div>
                 </div>
                 <input type="range" data-pref="fontSize" min="14" max="30" step="1" />
               </div>
@@ -489,37 +495,31 @@
           </div>
 
           <aside class="previewCol">
-            <div class="previewCard" id="preview">
+            <div class="previewCard layout-book" id="preview">
               <div class="previewTop">
-                <span>实时预览</span>
-                <span class="previewTheme" id="previewTheme">纸白</span>
-              </div>
-              <div class="previewStage">
-                <div class="previewPage">
-                  <p class="previewKicker">微信公众号 · 已净化</p>
-                  <h3 class="previewTitle">把时间浪费在<br />真正喜欢的事情上</h3>
-                  <p class="previewMeta">莫莉姑娘 · 2026-12-09</p>
-                  <div class="previewRule"></div>
-                  <div class="previewBody">
-                    <p>阅读不是把字看完，而是让注意力慢慢落下来。留一点空白，给句子呼吸，也给自己思考的间隙。</p>
-                    <p>当图片被统一到合适的宽度，段落之间有了节奏，长文章就不再像一堵墙，而像一条可以慢慢走的路。</p>
-                    <figure>
-                      <div class="previewImage"></div>
-                      <figcaption>统一宽度与圆角后的图片</figcaption>
-                    </figure>
-                    <p>镜月阅读只改变呈现方式，不改变内容本身。原文始终保留，随时可以回去。</p>
+                <div class="previewTopLeft">
+                  <span class="previewTopLabel">实时预览</span>
+                  <span class="previewTheme" id="previewTheme">纸白</span>
+                  <span class="previewLayoutTag" id="previewLayoutTag">双栏</span>
+                </div>
+                <div class="previewTopControls">
+                  <div class="previewSeg" id="previewSampleSeg" role="group" aria-label="示例模式">
+                    <button type="button" class="active" data-preview-sample="article">长文</button>
+                    <button type="button" data-preview-sample="paper">论文</button>
+                  </div>
+                  <div class="previewSeg" id="previewScaleSeg" role="group" aria-label="缩放比例">
+                    <button type="button" class="active" data-preview-scale="fit">适配</button>
+                    <button type="button" data-preview-scale="actual">1:1</button>
                   </div>
                 </div>
-                <aside class="previewRail">
-                  <span class="prLabel">目录</span>
-                  <b>把时间浪费在真正喜欢的事情上</b>
-                  <span class="prMeta">1,280 字 · 4 分钟</span>
-                  <nav><em>01 阅读的节奏</em><em>02 图片与留白</em><em>03 回到原文</em></nav>
-                  <span class="prPct">12%</span>
-                </aside>
+              </div>
+              <div class="previewViewport" id="previewViewport"></div>
+              <div class="previewFoot">
+                <span class="previewStats" id="previewStats">19px · 行高 1.90 · 栏宽 720px</span>
+                <button type="button" class="previewAction" id="previewOpenFull">完整预览 ↗</button>
               </div>
             </div>
-            <p class="previewHint">预览会随设置即时变化；保存后，下次打开阅读器自动生效。</p>
+            <p class="previewHint">右侧使用独立 Shadow DOM 实时渲染；所有排版、图片、附录与定制 CSS 即时生效。</p>
           </aside>
         </div>
       </main>

@@ -1,7 +1,7 @@
 (function (root) {
   const ACAY = (root.ACAY = root.ACAY || {});
 
-  ACAY.VERSION = "1.2.1";
+  ACAY.VERSION = "1.2.2";
   ACAY.NAME = "AcayRead 镜月阅读";
   ACAY.SITE_RULES_KEY = "acayread.siteRules.v1";
 
@@ -88,9 +88,9 @@
 
   ACAY.FONT_STACKS = {
     serif:
-      '"Source Han Serif SC", "Noto Serif CJK SC", "Songti SC", "SimSun", Georgia, serif',
+      '"Source Han Serif SC", "Noto Serif CJK SC", "Songti SC", "STSong", "SimSun", Georgia, serif',
     sans:
-      '"PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif',
+      '"PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "WenQuanYi Micro Hei", system-ui, sans-serif',
     kai: '"Kaiti SC", "STKaiti", "KaiTi", "Noto Serif CJK SC", serif'
   };
 
@@ -141,17 +141,80 @@
     return prefs;
   };
 
+  const PREFS_LOCAL_FALLBACK_KEY = "acayread.prefsFallback.v1";
+
   ACAY.readPrefs = function readPrefs() {
     return new Promise((resolve) => {
-      chrome.storage.sync.get(ACAY.DEFAULTS, (stored) => {
-        resolve(ACAY.normalizePrefs(stored));
-      });
+      if (!root.chrome || !chrome.storage) {
+        resolve(ACAY.normalizePrefs(ACAY.DEFAULTS));
+        return;
+      }
+      const readLocalFallback = () => {
+        if (!chrome.storage.local) {
+          resolve(ACAY.normalizePrefs(ACAY.DEFAULTS));
+          return;
+        }
+        chrome.storage.local.get([PREFS_LOCAL_FALLBACK_KEY], (localData) => {
+          const fallback =
+            localData && localData[PREFS_LOCAL_FALLBACK_KEY]
+              ? localData[PREFS_LOCAL_FALLBACK_KEY]
+              : {};
+          resolve(ACAY.normalizePrefs(fallback));
+        });
+      };
+      if (!chrome.storage.sync) {
+        readLocalFallback();
+        return;
+      }
+      try {
+        chrome.storage.sync.get(ACAY.DEFAULTS, (stored) => {
+          if (chrome.runtime && chrome.runtime.lastError) {
+            readLocalFallback();
+            return;
+          }
+          resolve(ACAY.normalizePrefs(stored));
+        });
+      } catch (error) {
+        readLocalFallback();
+      }
     });
   };
 
   ACAY.writePrefs = function writePrefs(patch) {
     return new Promise((resolve) => {
-      chrome.storage.sync.set(patch, () => resolve());
+      if (!root.chrome || !chrome.storage) {
+        resolve();
+        return;
+      }
+      const writeLocalFallback = () => {
+        if (!chrome.storage.local) {
+          resolve();
+          return;
+        }
+        chrome.storage.local.get([PREFS_LOCAL_FALLBACK_KEY], (localData) => {
+          const prev =
+            (localData && localData[PREFS_LOCAL_FALLBACK_KEY]) || {};
+          chrome.storage.local.set(
+            { [PREFS_LOCAL_FALLBACK_KEY]: Object.assign({}, prev, patch || {}) },
+            () => resolve()
+          );
+        });
+      };
+      if (!chrome.storage.sync) {
+        writeLocalFallback();
+        return;
+      }
+      try {
+        chrome.storage.sync.set(patch, () => {
+          if (chrome.runtime && chrome.runtime.lastError) {
+            writeLocalFallback();
+            return;
+          }
+          resolve();
+        });
+      } catch (error) {
+        writeLocalFallback();
+      }
     });
   };
 
@@ -186,7 +249,7 @@
 
   ACAY.readSiteRules = function readSiteRules() {
     return new Promise((resolve) => {
-      chrome.storage.local.get(ACAY.SITE_RULES_KEY, (data) => {
+      chrome.storage.local.get([ACAY.SITE_RULES_KEY], (data) => {
         const raw =
           data && data[ACAY.SITE_RULES_KEY] && typeof data[ACAY.SITE_RULES_KEY] === "object"
             ? data[ACAY.SITE_RULES_KEY]

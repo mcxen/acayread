@@ -52,7 +52,10 @@
       button.className = "theme";
       button.dataset.theme = theme.id;
       button.style.setProperty("--swatch", theme.bg);
-      button.innerHTML = `<i></i><span>${theme.name}</span>`;
+      const swatch = document.createElement("i");
+      const label = document.createElement("span");
+      label.textContent = theme.name;
+      button.append(swatch, label);
       button.addEventListener("click", () => {
         state.prefs = ACAY.normalizePrefs(Object.assign({}, state.prefs, { theme: theme.id }));
         ACAY.writePrefs({ theme: theme.id });

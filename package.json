@@ -1,7 +1,7 @@
 {
   "name": "acayread",
   "private": true,
-  "version": "1.2.1",
+  "version": "1.2.2",
   "type": "module",
   "license": "AGPL-3.0-only",
   "description": "AcayRead 镜月阅读 — Chrome reading mode extension",

@@ -2,15 +2,16 @@
 
 [![Release](https://img.shields.io/github/v/release/mcxen/acayread?include_prereleases&label=release)](https://github.com/mcxen/acayread/releases/latest)
 [![AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](LICENSE)
-[![Tests](https://img.shields.io/badge/tests-21%20pass-brightgreen.svg)](tests)
+[![Tests](https://img.shields.io/badge/tests-24%20pass-brightgreen.svg)](tests)
 [![Chrome](https://img.shields.io/badge/Chrome-审核中-orange.svg)](https://chromewebstore.google.com/)
 [![Firefox AMO](https://img.shields.io/badge/Firefox-AMO%201.2.1%20已通过-brightgreen.svg)](https://addons.mozilla.org/zh-CN/firefox/addon/acayread-%E9%95%9C%E6%9C%88%E9%98%85%E8%AF%BB/)
-[![tvv.tw Mirror](https://img.shields.io/badge/tvv.tw-镜像下载-2f80ed.svg)](https://tvv.tw/https://github.com/mcxen/acayread/releases/download/v1.2.1/acayread-1.2.1.zip)
+[![tvv.tw Mirror](https://img.shields.io/badge/tvv.tw-镜像下载-2f80ed.svg)](https://tvv.tw/https://github.com/mcxen/acayread/releases/download/v1.2.2/acayread-1.2.2.zip)
 
 **快速下载**
 
-[![Download GitHub Release](https://img.shields.io/badge/Download-GitHub%20Release-1f6feb?style=for-the-badge&logo=github&logoColor=white)](https://github.com/mcxen/acayread/releases/download/v1.2.1/acayread-1.2.1.zip)
-[![Download tvv.tw Mirror](https://img.shields.io/badge/Download-tvv.tw%20Mirror-2f80ed?style=for-the-badge&logo=googlechrome&logoColor=white)](https://tvv.tw/https://github.com/mcxen/acayread/releases/download/v1.2.1/acayread-1.2.1.zip)
+[![Download GitHub Release](https://img.shields.io/badge/Download-GitHub%20Release-1f6feb?style=for-the-badge&logo=github&logoColor=white)](https://github.com/mcxen/acayread/releases/download/v1.2.2/acayread-1.2.2.zip)
+[![Download Firefox XPI](https://img.shields.io/badge/Download-Firefox%20XPI-ff7139?style=for-the-badge&logo=firefox&logoColor=white)](https://github.com/mcxen/acayread/releases/download/v1.2.2/acayread-1.2.2-firefox.xpi)
+[![Download tvv.tw Mirror](https://img.shields.io/badge/Download-tvv.tw%20Mirror-2f80ed?style=for-the-badge&logo=googlechrome&logoColor=white)](https://tvv.tw/https://github.com/mcxen/acayread/releases/download/v1.2.2/acayread-1.2.2.zip)
 [![Download Source ZIP](https://img.shields.io/badge/Download-Source%20ZIP-24292f?style=for-the-badge&logo=github&logoColor=white)](https://github.com/mcxen/acayread/archive/refs/heads/main.zip)
 
 把网页读成一本书。一个专注于中文长阅读的 Chrome 扩展：提取正文、净化页面、统一图片，并提供可调宽度的单栏 / 双栏书籍版式。
@@ -62,7 +63,7 @@
 
 ### Chrome 应用商店
 
-版本 `1.0.0` 已于 2026-12-09 提交审核，审核通过后自动发布。`1.2.1` 的 GitHub Release 已发布（AI 目录、Theme Studio、通用提取升级、站点记忆与自动阅读、中英文名称本地化），Chrome 商店版本待 `1.0.0` 审核结束后再提交。
+版本 `1.0.0` 已于 2026-12-09 提交审核，审核通过后自动发布。`1.2.2` 的 GitHub Release 已发布（性能与渲染优化、设置页 Shadow DOM 实时预览、Firefox 站点记忆/多页打印/Blob 导出与零警告适配），Chrome 商店版本待 `1.0.0` 审核结束后再提交。
 
 商品 ID：`eackflcfjpajmjbcmhjgeohoccemjgfn`
 

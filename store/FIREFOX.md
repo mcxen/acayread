@@ -2,11 +2,11 @@
 
 ## 包
 
-- `dist/acayread-1.2.1-firefox.xpi`
-- `web-ext lint`：0 errors，5 个模板 `innerHTML` 警告（非阻断）
+- `dist/acayread-1.2.2-firefox.xpi`
+- `web-ext lint`：0 errors，0 notices，0 warnings
 - Firefox 最低版本：142
 - Add-on ID：`acayread@mcxen.github.io`
-- 源码包：`acayread-1.2.1-source.zip`（构建步骤：`npm ci && npm run build:firefox`）
+- 源码包：`acayread-1.2.2-source.zip`（构建步骤：`npm ci && npm run build:firefox`）
 
 ## 名称与简介
 
@@ -55,7 +55,7 @@
 
 1. 登录 https://addons.mozilla.org/developers/
 2. 选择“提交新附加组件”
-3. 上传 `acayread-1.2.1-firefox.xpi`
+3. 上传 `acayread-1.2.2-firefox.xpi`
 4. 选择“在 AMO 上发布”
 5. 填写名称、摘要、详细说明、分类、语言、隐私政策
 6. 确认数据收集：必需无，可选网站内容

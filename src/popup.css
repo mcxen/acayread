@@ -18,6 +18,8 @@ body {
   margin: 0;
   padding: 0;
   width: 380px;
+  min-width: 380px;
+  max-width: 380px;
   background: var(--paper);
   color: var(--ink);
   font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, sans-serif;

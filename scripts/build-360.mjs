@@ -37,7 +37,7 @@ const legacy = {
     default_icon: manifest.action.default_icon
   },
   background: {
-    scripts: ["src/shared/ai.js", "src/background.js"],
+    scripts: ["src/shared/prefs.js", "src/shared/ai.js", "src/background.js"],
     persistent: false
   },
   permissions: [

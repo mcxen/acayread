@@ -135,7 +135,7 @@
       letter-spacing: -.02em;
     }
 
-    .scroll { overflow-y: auto; overflow-x: hidden; scroll-behavior: smooth; }
+    .scroll { overflow-y: auto; overflow-x: hidden; scroll-behavior: smooth; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--ar-muted) 28%, transparent) transparent; }
     .scroll::-webkit-scrollbar { width: 10px; }
     .scroll::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--ar-muted) 26%, transparent); border-radius: 10px; border: 3px solid var(--ar-bg); }
 
@@ -262,6 +262,11 @@
     .content.click-zoom img { cursor: zoom-in; }
     .content img[src^="data:image/svg"] { background: transparent; }
     .content.hide-images img { display: none; }
+    .ov.is-sliding .content img { transition: none !important; }
+    .content > p, .content > blockquote, .content > pre, .content > .acay-figure, .content > .acay-table-wrap {
+      content-visibility: auto;
+      contain-intrinsic-size: auto 120px;
+    }
     .content .acay-figure { margin: 1.7em 0; }
     .content .acay-figure img { margin: 0 auto; }
     .content figcaption, .content small {
@@ -352,9 +357,10 @@
       max-height: calc(100vh - 58px);
       padding: 58px 0 34px;
       display: flex; flex-direction: column;
+      contain: layout style;
       font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
     }
-    .railInner { min-height: 0; overflow-y: auto; padding-right: 6px; }
+    .railInner { min-height: 0; overflow-y: auto; padding-right: 6px; scrollbar-width: thin; scrollbar-color: var(--ar-line) transparent; }
     .railInner::-webkit-scrollbar { width: 6px; }
     .railInner::-webkit-scrollbar-thumb { background: var(--ar-line); border-radius: 6px; }
     .railLabel {
@@ -448,16 +454,25 @@
       background: var(--ar-bg);
       border-left: 1px solid var(--ar-line);
       box-shadow: -24px 0 60px rgba(0,0,0,.12);
-      transform: translateX(103%);
-      transition: transform .24s cubic-bezier(.2,.8,.2,1);
+      contain: layout style;
+      transform: translate3d(103%, 0, 0);
+      transition: transform .22s cubic-bezier(.32,.72,0,1);
     }
-    .drawer.open { transform: translateX(0); }
-    .drawer.left { left: 0; right: auto; border-left: 0; border-right: 1px solid var(--ar-line); transform: translateX(-103%); box-shadow: 24px 0 60px rgba(0,0,0,.12); }
-    .drawer.left.open { transform: translateX(0); }
+    .drawer.open { transform: translate3d(0, 0, 0); }
+    .drawer.left { left: 0; right: auto; border-left: 0; border-right: 1px solid var(--ar-line); transform: translate3d(-103%, 0, 0); box-shadow: 24px 0 60px rgba(0,0,0,.12); }
+    .drawer.left.open { transform: translate3d(0, 0, 0); }
     .drawerHead {
       display: flex; align-items: center; justify-content: space-between;
-      padding: 18px 20px 14px; border-bottom: 1px solid var(--ar-line);
+      padding: 16px 20px 12px; border-bottom: 1px solid var(--ar-line);
     }
+    .settingsSummary {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 20px; border-bottom: 1px solid var(--ar-line);
+      background: color-mix(in srgb, var(--ar-card) 55%, transparent);
+      font-family: "PingFang SC", system-ui, sans-serif;
+      font-size: 11px; color: var(--ar-muted); font-variant-numeric: tabular-nums;
+    }
+    .settingsSummary b { color: var(--ar-fg); font-weight: 600; }
     .drawerHead b {
       font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
       font-size: 14px; font-weight: 650; letter-spacing: .03em;
@@ -470,7 +485,7 @@
       font-family: "PingFang SC", system-ui, sans-serif;
       font-size: 11px; line-height: 1.6;
     }
-    .drawerBody { overflow-y: auto; padding: 6px 20px 40px; }
+    .drawerBody { overflow-y: auto; padding: 6px 20px 40px; scrollbar-width: thin; scrollbar-color: var(--ar-line) transparent; }
     .drawerBody::-webkit-scrollbar { width: 8px; }
     .drawerBody::-webkit-scrollbar-thumb { background: var(--ar-line); border-radius: 8px; }
     .group { padding: 18px 0; border-bottom: 1px solid var(--ar-line); }
@@ -545,17 +560,19 @@
     .switch input:checked { background: var(--ar-accent); }
     .switch input:checked::after { transform: translateX(17px); }
 
-    .themes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .themes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
     .themeBtn {
-      border: 1px solid var(--ar-line); background: transparent; border-radius: 10px;
-      padding: 8px 4px 7px; display: flex; flex-direction: column; align-items: center; gap: 6px;
+      border: 1px solid var(--ar-line); background: transparent; border-radius: 8px;
+      padding: 7px 6px; display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 6px;
       font-family: "PingFang SC", system-ui, sans-serif; font-size: 11.5px; color: var(--ar-muted);
+      transition: border-color .14s, color .14s, background .14s;
     }
+    .themeBtn:hover { color: var(--ar-fg); border-color: color-mix(in srgb, var(--ar-accent) 45%, var(--ar-line)); }
     .themeBtn i {
-      width: 24px; height: 24px; border-radius: 50%; border: 1px solid rgba(0,0,0,.12);
-      background: var(--swatch, #fff); display: block;
+      width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(0,0,0,.14);
+      background: var(--swatch, #fff); display: block; flex: 0 0 auto;
     }
-    .themeBtn.active { border-color: var(--ar-accent); color: var(--ar-fg); box-shadow: 0 0 0 1px var(--ar-accent) inset; }
+    .themeBtn.active { border-color: var(--ar-accent); background: var(--ar-card); color: var(--ar-fg); font-weight: 600; box-shadow: 0 0 0 1px var(--ar-accent) inset; }
 
     .btnRow { display: flex; flex-wrap: wrap; gap: 8px; }
     .btn {
@@ -593,7 +610,7 @@
     .exportMenu {
       position: absolute; top: 52px; right: 16px; z-index: 50;
       width: 218px; padding: 7px;
-      background: var(--ar-bg); border: 1px solid var(--ar-line); border-radius: 12px;
+      background: var(--ar-bg); border: 1px solid var(--ar-line); border-radius: 10px;
       box-shadow: 0 16px 46px rgba(0,0,0,.18);
       opacity: 0; transform: translateY(-6px) scale(.98); pointer-events: none;
       transition: opacity .15s, transform .15s;
@@ -937,6 +954,7 @@
       .article { max-width: none; padding: 0; margin: 0; }
       .content a { color: #000; border: 0; }
       .content img { box-shadow: none !important; filter: none !important; max-width: 100% !important; page-break-inside: avoid; }
+      .content > p, .content > blockquote, .content > pre, .content > .acay-figure, .content > .acay-table-wrap { content-visibility: visible !important; }
       .content h1, .content h2, .content h3 { page-break-after: avoid; }
       .ov.layout-paper .scroll { background: #fff; }
       .ov.layout-paper .article {
@@ -1011,15 +1029,11 @@
 
         <aside class="drawer right settings" aria-label="阅读设置">
           <div class="drawerHead"><b>阅读设置</b><span class="drawerHeadActions"><button class="tool pinPanel" data-act="pin-panel" title="固定面板">${icon("pin", 17)}</button><button class="tool" data-act="close-panel" title="关闭">${icon("close", 17)}</button></span></div>
+          <div class="settingsSummary"><span class="summaryLeft">纸白 · 双栏</span><b class="summaryRight">19px / 1.90</b></div>
           <div class="drawerBody">
             <section class="group">
               <h4>背景与主题</h4>
-              <div class="themes">
-                ${ACAY.THEMES.map(
-                  (theme) =>
-                    `<button class="themeBtn" data-theme-id="${theme.id}" style="--swatch:${theme.bg}"><i></i>${theme.name}</button>`
-                ).join("")}
-              </div>
+              <div class="themes"></div>
             </section>
             <section class="group">
               <h4>排版</h4>
@@ -1132,6 +1146,9 @@
     `;
   }
 
+  let sharedBaseSheet = null;
+  let cachedUiHtml = "";
+
   const state = {
     open: false,
     prefs: null,
@@ -1147,6 +1164,7 @@
     host: null,
     shadow: null,
     ov: null,
+    ui: null,
     article: null,
     sanitized: null,
     content: null,
@@ -1160,7 +1178,16 @@
     siteRule: null,
     siteRemember: false,
     siteAuto: false,
-    siteSaveTimer: 0
+    siteSaveTimer: 0,
+    paperDecorated: false,
+    scrollRaf: 0,
+    prefRaf: 0,
+    tocOffsets: [],
+    tocOffsetsDirty: true,
+    lastPct: -1,
+    lastActiveToc: -1,
+    resizeObserver: null,
+    slideTimer: 0
   };
 
   function el(selector, scope) {
@@ -1172,6 +1199,69 @@
     if (node) node.textContent = text;
   }
 
+  function cacheUI() {
+    const ov = state.ov;
+    const prefInputs = new Map();
+    const prefOutputs = new Map();
+    ov.querySelectorAll("[data-pref]").forEach((input) => {
+      prefInputs.set(input.dataset.pref, input);
+      const out = input.parentElement && input.parentElement.querySelector("output");
+      if (out) prefOutputs.set(input.dataset.pref, out);
+    });
+    state.ui = {
+      scroll: ov.querySelector(".scroll"),
+      article: ov.querySelector(".article"),
+      content: ov.querySelector(".content"),
+      appendix: ov.querySelector(".appendix"),
+      progressBar: ov.querySelector(".progress i"),
+      rail: ov.querySelector(".rail"),
+      railNav: ov.querySelector(".railNav"),
+      railPct: ov.querySelector(".railPct"),
+      railBar: ov.querySelector(".railBar i"),
+      railLinks: [],
+      layoutButtons: Array.from(ov.querySelectorAll("[data-layout]")),
+      themeButtons: Array.from(ov.querySelectorAll(".themeBtn")),
+      prefInputs,
+      prefOutputs,
+      fontSizeVal: ov.querySelector('[data-value="fontSize"]'),
+      layoutName: ov.querySelector(".layoutName"),
+      summaryLeft: ov.querySelector(".summaryLeft"),
+      summaryRight: ov.querySelector(".summaryRight"),
+      scrim: ov.querySelector(".scrim"),
+      pinBtn: ov.querySelector('[data-act="pin-panel"]'),
+      settingsDrawer: ov.querySelector(".drawer.settings"),
+      tocDrawer: ov.querySelector(".drawer.toc"),
+      exportMenu: ov.querySelector(".exportMenu"),
+      lightbox: ov.querySelector(".lightbox"),
+      lbImg: ov.querySelector(".lbStage img")
+    };
+  }
+
+  function parseUiDocument(html) {
+    const doc = new DOMParser().parseFromString(html, "text/html");
+    const frag = document.createDocumentFragment();
+    while (doc.body.firstChild) {
+      frag.appendChild(doc.body.firstChild);
+    }
+    return frag;
+  }
+
+  function renderThemeButtons(shadow) {
+    const container = shadow.querySelector(".themes");
+    if (!container) return;
+    const frag = document.createDocumentFragment();
+    ACAY.THEMES.forEach((theme) => {
+      const btn = document.createElement("button");
+      btn.className = "themeBtn";
+      btn.dataset.themeId = theme.id;
+      btn.style.setProperty("--swatch", theme.bg);
+      const dot = document.createElement("i");
+      btn.append(dot, document.createTextNode(theme.name));
+      frag.appendChild(btn);
+    });
+    container.replaceChildren(frag);
+  }
+
   function createUI() {
     const existing = document.getElementById(HOST_ID);
     if (existing) existing.remove();
@@ -1179,28 +1269,39 @@
     host.id = HOST_ID;
     host.style.cssText = "all: initial; position: fixed; inset: 0; z-index: 2147483646;";
     const shadow = host.attachShadow({ mode: "open" });
+    if (!cachedUiHtml) cachedUiHtml = uiTemplate();
+
+    let usedAdopted = false;
     try {
       if ("adoptedStyleSheets" in shadow && typeof CSSStyleSheet === "function") {
-        const sheet = new CSSStyleSheet();
-        sheet.replaceSync(CSS);
-        shadow.adoptedStyleSheets = [sheet];
-      } else {
-        const style = document.createElement("style");
-        style.textContent = CSS;
-        shadow.appendChild(style);
+        if (!sharedBaseSheet) {
+          sharedBaseSheet = new CSSStyleSheet();
+          sharedBaseSheet.replaceSync(CSS);
+        }
+        shadow.adoptedStyleSheets = [sharedBaseSheet];
+        usedAdopted = true;
       }
     } catch (error) {
+      usedAdopted = false;
+    }
+
+    const uiFrag = parseUiDocument(cachedUiHtml);
+    if (usedAdopted) {
+      shadow.replaceChildren(uiFrag);
+    } else {
       const style = document.createElement("style");
       style.textContent = CSS;
-      shadow.appendChild(style);
+      shadow.replaceChildren(style, uiFrag);
     }
-    shadow.innerHTML += uiTemplate();
+    renderThemeButtons(shadow);
+
     document.documentElement.appendChild(host);
     state.host = host;
     state.shadow = shadow;
     state.customSheet = null;
     state.customStyleEl = null;
     state.ov = shadow.querySelector(".ov");
+    cacheUI();
     bindUI();
   }
 
@@ -1285,7 +1386,11 @@
       return false;
     }
     state.sanitized = sanitized;
-    const content = el(".content");
+    state.paperDecorated = false;
+    state.tocOffsetsDirty = true;
+    state.lastPct = -1;
+    state.lastActiveToc = -1;
+    const content = state.ui.content;
     content.replaceChildren(...sanitized.childNodes);
     state.content = content;
     state.images = Array.from(content.querySelectorAll("img")).filter(
@@ -1297,7 +1402,7 @@
       .map((item) => (item || "").trim())
       .filter(Boolean);
     const uniqueBits = metaBits.filter((item, index) => metaBits.indexOf(item) === index);
-    const stats = ACAY.countText(content.innerText);
+    const stats = ACAY.countText(content.textContent || "");
     state.stats = stats;
 
     setText(".title", article.title || "无标题文章");
@@ -1371,9 +1476,16 @@
       state.printStyle.remove();
       state.printStyle = null;
     }
+    if (state.resizeObserver) {
+      state.resizeObserver.disconnect();
+      state.resizeObserver = null;
+    }
+    cancelAnimationFrame(state.scrollRaf);
+    cancelAnimationFrame(state.prefRaf);
     state.host.remove();
     state.host = null;
     state.ov = null;
+    state.ui = null;
     state.shadow = null;
     state.content = null;
     state.sanitized = null;
@@ -1681,7 +1793,7 @@
       list.appendChild(row);
     });
 
-    const railNav = el(".railNav");
+    const railNav = state.ui ? state.ui.railNav : el(".railNav");
     railNav.innerHTML = "";
     let railItems = items;
     if (!items.length && !aiMode) {
@@ -1696,6 +1808,10 @@
     }
     state.toc = railItems;
     state.tocMode = aiMode ? "ai" : "local";
+    state.tocOffsetsDirty = true;
+    state.lastActiveToc = -1;
+    const railFrag = document.createDocumentFragment();
+    const links = [];
     railItems.forEach((item) => {
       const link = document.createElement("a");
       link.href = item.top ? "#" : `#${item.el.id}`;
@@ -1706,8 +1822,11 @@
         event.preventDefault();
         scrollToTocItem(item);
       });
-      railNav.appendChild(link);
+      railFrag.appendChild(link);
+      links.push(link);
     });
+    railNav.appendChild(railFrag);
+    if (state.ui) state.ui.railLinks = links;
 
     setText(".railTitle", state.article.title || "无标题文章");
     setText(
@@ -1948,7 +2067,7 @@
     }
     ov.style.setProperty("--ar-filter", filters.length ? filters.join(" ") : "none");
 
-    const content = el(".content");
+    const content = state.ui ? state.ui.content : el(".content");
     if (content) {
       content.classList.toggle("indent", prefs.indent);
       content.classList.toggle("justify", prefs.justify);
@@ -1965,14 +2084,25 @@
       prefs.layout === "single" || isPaper || !prefs.showToc
     );
     applyPaperMetadata(isPaper);
-    if (isPaper) decoratePaperContent();
-    const appendix = el(".appendix");
+    if (isPaper && !state.paperDecorated) {
+      decoratePaperContent();
+      state.paperDecorated = true;
+    }
+    const appendix = state.ui ? state.ui.appendix : el(".appendix");
     if (appendix && state.article) appendix.hidden = !prefs.showAppendix;
-    if (state.shadow) {
-      state.shadow.querySelectorAll("[data-layout]").forEach((button) => {
+    if (state.ui) {
+      state.ui.layoutButtons.forEach((button) => {
         button.classList.toggle("active", button.dataset.layout === prefs.layout);
       });
+      if (state.ui.summaryLeft) {
+        const tName = state.theme ? state.theme.name : theme.name;
+        state.ui.summaryLeft.textContent = `${tName} · ${LAYOUT_NAMES[prefs.layout] || "双栏"}`;
+      }
+      if (state.ui.summaryRight) {
+        state.ui.summaryRight.textContent = `${prefs.fontSize}px / ${Number(prefs.lineHeight).toFixed(2)}`;
+      }
     }
+    state.tocOffsetsDirty = true;
     shadowThemeButtons();
   }
 
@@ -2017,31 +2147,34 @@
   }
 
   function shadowThemeButtons() {
-    if (!state.shadow) return;
-    state.shadow.querySelectorAll(".themeBtn").forEach((button) => {
+    const buttons = state.ui
+      ? state.ui.themeButtons
+      : state.shadow
+        ? state.shadow.querySelectorAll(".themeBtn")
+        : [];
+    buttons.forEach((button) => {
       button.classList.toggle("active", button.dataset.themeId === state.prefs.theme);
     });
   }
 
   function syncControls() {
     if (!state.ov || !state.prefs) return;
-    state.ov.querySelectorAll("[data-pref]").forEach((input) => {
-      const key = input.dataset.pref;
-      const value = state.prefs[key];
-      if (input.type === "checkbox") input.checked = Boolean(value);
-      else input.value = value;
-      const output = input.parentElement.querySelector("output");
-      if (output) output.textContent = formatValue(key, value);
-    });
-    const size = el('[data-value="fontSize"]');
-    if (size) size.textContent = `${state.prefs.fontSize}px`;
-    if (state.shadow) {
-      state.shadow.querySelectorAll("[data-layout]").forEach((button) => {
+    if (state.ui) {
+      state.ui.prefInputs.forEach((input, key) => {
+        const value = state.prefs[key];
+        if (input.type === "checkbox") input.checked = Boolean(value);
+        else input.value = value;
+        const output = state.ui.prefOutputs.get(key);
+        if (output) output.textContent = formatValue(key, value);
+      });
+      if (state.ui.fontSizeVal) state.ui.fontSizeVal.textContent = `${state.prefs.fontSize}px`;
+      state.ui.layoutButtons.forEach((button) => {
         button.classList.toggle("active", button.dataset.layout === state.prefs.layout);
       });
+      if (state.ui.layoutName) {
+        state.ui.layoutName.textContent = LAYOUT_NAMES[state.prefs.layout] || "版式";
+      }
     }
-    const layoutName = el(".layoutName");
-    if (layoutName) layoutName.textContent = LAYOUT_NAMES[state.prefs.layout] || "版式";
     syncSiteControls();
   }
 
@@ -2310,38 +2443,85 @@
     }
     const node = state.ov && state.ov.querySelector(".toast");
     if (!node) return;
-    node.innerHTML = `${icon("check", 14)}${String(message)}`;
+    const checkDoc = new DOMParser().parseFromString(icon("check", 14), "text/html");
+    const svg = checkDoc.body.firstElementChild;
+    if (svg) node.replaceChildren(svg, document.createTextNode(String(message)));
+    else node.textContent = String(message);
     node.classList.add("show");
     clearTimeout(toast.timer);
     toast.timer = setTimeout(() => node.classList.remove("show"), 2200);
   }
 
+  function rebuildTocOffsets() {
+    const scroller = state.ui ? state.ui.scroll : el(".scroll");
+    if (!scroller || !state.toc.length) {
+      state.tocOffsets = [];
+      state.tocOffsetsDirty = false;
+      return;
+    }
+    const scrollerTop = scroller.getBoundingClientRect().top;
+    const scrollTop = scroller.scrollTop;
+    state.tocOffsets = state.toc.map((item) =>
+      item.el ? item.el.getBoundingClientRect().top - scrollerTop + scrollTop : 0
+    );
+    state.tocOffsetsDirty = false;
+  }
+
+  function scheduleProgress() {
+    if (state.scrollRaf) return;
+    state.scrollRaf = requestAnimationFrame(() => {
+      state.scrollRaf = 0;
+      updateProgress();
+    });
+  }
+
   function updateProgress() {
-    if (!state.ov || !state.open) return;
-    const scroller = el(".scroll");
+    if (!state.ov || !state.open || !state.ui) return;
+    const scroller = state.ui.scroll;
     if (!scroller) return;
     const total = scroller.scrollHeight - scroller.clientHeight;
-    const ratio = total > 40 ? Math.min(1, Math.max(0, scroller.scrollTop / total)) : 0;
-    const bar = el(".progress i");
-    if (bar) bar.style.width = `${(ratio * 100).toFixed(2)}%`;
-    const pct = el(".railPct");
-    if (pct) pct.textContent = `${Math.round(ratio * 100)}%`;
-    const railBar = el(".railBar i");
-    if (railBar) railBar.style.width = `${(ratio * 100).toFixed(2)}%`;
+    const scrollTop = scroller.scrollTop;
+    const ratio = total > 40 ? Math.min(1, Math.max(0, scrollTop / total)) : 0;
+    const pctInt = Math.round(ratio * 100);
+    if (pctInt !== state.lastPct) {
+      state.lastPct = pctInt;
+      const widthStr = `${(ratio * 100).toFixed(2)}%`;
+      if (state.ui.progressBar) state.ui.progressBar.style.width = widthStr;
+      if (state.ui.railPct) state.ui.railPct.textContent = `${pctInt}%`;
+      if (state.ui.railBar) state.ui.railBar.style.width = widthStr;
+    }
 
-    const railLinks = state.ov.querySelectorAll(".railNav a");
+    const railLinks = state.ui.railLinks;
     if (!railLinks.length || !state.toc.length) return;
-    const scrollerTop = scroller.getBoundingClientRect().top;
+    if (state.tocOffsetsDirty) rebuildTocOffsets();
+
     let activeIndex = 0;
-    state.toc.forEach((item, index) => {
-      if (!item.el) return;
-      const top = item.el.getBoundingClientRect().top - scrollerTop;
-      if (top <= 132) activeIndex = index;
-    });
-    if (ratio > 0.985) activeIndex = railLinks.length - 1;
-    railLinks.forEach((link, index) => {
-      link.classList.toggle("active", index === activeIndex);
-    });
+    if (ratio > 0.985) {
+      activeIndex = railLinks.length - 1;
+    } else {
+      const target = scrollTop + 132;
+      const offsets = state.tocOffsets;
+      let lo = 0;
+      let hi = offsets.length - 1;
+      while (lo <= hi) {
+        const mid = (lo + hi) >> 1;
+        if (offsets[mid] <= target) {
+          activeIndex = mid;
+          lo = mid + 1;
+        } else {
+          hi = mid - 1;
+        }
+      }
+    }
+    if (activeIndex !== state.lastActiveToc) {
+      if (state.lastActiveToc >= 0 && railLinks[state.lastActiveToc]) {
+        railLinks[state.lastActiveToc].classList.remove("active");
+      }
+      if (railLinks[activeIndex]) {
+        railLinks[activeIndex].classList.add("active");
+      }
+      state.lastActiveToc = activeIndex;
+    }
   }
 
   function openLightbox(index) {
@@ -2520,7 +2700,7 @@
         @media print {
           body > *:not(#${HOST_ID}) { display: none !important; }
           html, body { overflow: visible !important; background: #fff !important; height: auto !important; }
-          #${HOST_ID} { position: static !important; inset: auto !important; }
+          #${HOST_ID} { position: static !important; inset: auto !important; display: block !important; height: auto !important; overflow: visible !important; }
         }
       `;
       document.head.appendChild(style);
@@ -2727,10 +2907,20 @@
       if (!input) return;
       const key = input.dataset.pref;
       const value = Number(input.value);
-      const output = input.parentElement.querySelector("output");
+      const output = state.ui && state.ui.prefOutputs.get(key);
       if (output) output.textContent = formatValue(key, value);
       state.prefs[key] = ACAY.clampPref(key, value);
-      applyPrefs();
+      state.ov.classList.add("is-sliding");
+      clearTimeout(state.slideTimer);
+      state.slideTimer = setTimeout(() => {
+        if (state.ov) state.ov.classList.remove("is-sliding");
+      }, 160);
+      if (!state.prefRaf) {
+        state.prefRaf = requestAnimationFrame(() => {
+          state.prefRaf = 0;
+          applyPrefs();
+        });
+      }
       if (!siteLocked()) {
         clearTimeout(state.saveTimer);
         state.saveTimer = setTimeout(() => {
@@ -2740,7 +2930,14 @@
       persistSiteRule();
     });
 
-    el(".scroll").addEventListener("scroll", updateProgress, { passive: true });
+    if (typeof ResizeObserver === "function" && state.ui && state.ui.article) {
+      state.resizeObserver = new ResizeObserver(() => {
+        state.tocOffsetsDirty = true;
+      });
+      state.resizeObserver.observe(state.ui.article);
+    }
+
+    state.ui.scroll.addEventListener("scroll", scheduleProgress, { passive: true });
     el(".drawer.settings").addEventListener("scroll", () => {}, { passive: true });
     el(".lbStage img").addEventListener("click", () => {
       if (state.zoom > 1) {

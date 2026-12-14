@@ -3,7 +3,7 @@
   "name": "__MSG_extensionName__",
   "short_name": "__MSG_extensionShortName__",
   "default_locale": "en",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "description": "一键把微信文章和任意网页变成干净、舒适的阅读版式，支持主题、字体、图片统一排版与导出。",
   "minimum_chrome_version": "116",
   "icons": {

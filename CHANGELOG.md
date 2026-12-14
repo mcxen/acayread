@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.2 — 2026-12-14
+
+- 提取与净化性能优化：使用 `textContent` 替代 `innerText` 消除同步布局回流，合并单遍树统计与只读视觉标题扫描，避免对原网页 DOM 的额外写入。
+- 阅读器性能优化：复用基础样式表、缓存 DOM 引用、使用 `rAF` + 二分查找更新阅读进度与目录高亮，正文区块启用 `content-visibility: auto`。
+- 设置页右侧预览重构与完整度升级：改为独立 Shadow DOM + `adoptedStyleSheets` 实时预览，覆盖全部排版/图片/附录/论文元素及 Theme Studio 定制 CSS，并新增「长文 / 论文」与「适配 / 1:1」切换。
+- 界面定制：按出版物设计规范优化主题色点选择与字号 stepper，阅读器右侧面板新增实时配置摘要条。
+- Firefox 与 Firefox Android 深度优化：在 Firefox/360 后台脚本清单补全 `src/shared/prefs.js` 修复站点记忆与自动阅读；增加 `storage.sync` 本地兜底、Blob 导出、Firefox 细滚动条与多页打印修复；移除模板 `innerHTML`，`web-ext lint` 达到 `0 errors, 0 notices, 0 warnings`。
+
 ## 1.2.1 — 2026-12-14
 
 - 修正扩展名称本地化：英文环境显示 `AcayRead`，中文环境显示 `镜月阅读`。

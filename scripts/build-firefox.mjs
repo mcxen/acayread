@@ -23,7 +23,7 @@ await cp(path.join(root, "assets/icons"), path.join(stage, "assets/icons"), {
 const firefoxManifest = Object.assign({}, manifest);
 delete firefoxManifest.minimum_chrome_version;
 firefoxManifest.background = {
-  scripts: ["src/shared/ai.js", "src/background.js"]
+  scripts: ["src/shared/prefs.js", "src/shared/ai.js", "src/background.js"]
 };
 firefoxManifest.browser_specific_settings = {
   gecko: {

@@ -17,6 +17,7 @@ const zipPath = path.join(
 await rm(stage, { recursive: true, force: true });
 await rm(zipPath, { force: true });
 await mkdir(stage, { recursive: true });
+await cp(path.join(root, "_locales"), path.join(stage, "_locales"), { recursive: true });
 await cp(path.join(root, "src"), path.join(stage, "src"), { recursive: true });
 await cp(path.join(root, "assets/icons"), path.join(stage, "assets/icons"), {
   recursive: true
@@ -27,6 +28,7 @@ const legacy = {
   name: manifest.name,
   short_name: manifest.short_name,
   version: manifest.version,
+  default_locale: manifest.default_locale,
   description: manifest.description,
   icons: manifest.icons,
   browser_action: {
@@ -57,7 +59,7 @@ await writeFile(
 
 execFileSync(
   "zip",
-  ["-r", "-X", zipPath, "manifest.json", "src", "assets/icons", "-x", "*.DS_Store"],
+  ["-r", "-X", zipPath, "manifest.json", "_locales", "src", "assets/icons", "-x", "*.DS_Store"],
   { cwd: stage, stdio: "inherit" }
 );
 

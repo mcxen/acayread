@@ -1,7 +1,7 @@
 (function (root) {
   const ACAY = (root.ACAY = root.ACAY || {});
 
-  ACAY.VERSION = "1.2.0";
+  ACAY.VERSION = "1.2.1";
   ACAY.NAME = "AcayRead 镜月阅读";
   ACAY.SITE_RULES_KEY = "acayread.siteRules.v1";
 

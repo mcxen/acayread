@@ -2,15 +2,15 @@
 
 ## 包
 
-- `dist/acayread-1.2.0-firefox.xpi`
+- `dist/acayread-1.2.1-firefox.xpi`
 - `web-ext lint`：0 errors，5 个模板 `innerHTML` 警告（非阻断）
 - Firefox 最低版本：142
 - Add-on ID：`acayread@mcxen.github.io`
-- 源码包：`acayread-1.2.0-source.zip`（构建步骤：`npm ci && npm run build:firefox`）
+- 源码包：`acayread-1.2.1-source.zip`（构建步骤：`npm ci && npm run build:firefox`）
 
 ## 名称与简介
 
-**名称**：AcayRead 镜月阅读
+**名称**：英文 `AcayRead`，中文 `镜月阅读`
 
 **摘要**：把微信文章和网页变成干净、舒适的阅读版式：主题、字体、双栏目录、图片统一排版与本地导出。
 
@@ -55,7 +55,7 @@
 
 1. 登录 https://addons.mozilla.org/developers/
 2. 选择“提交新附加组件”
-3. 上传 `acayread-1.2.0-firefox.xpi`
+3. 上传 `acayread-1.2.1-firefox.xpi`
 4. 选择“在 AMO 上发布”
 5. 填写名称、摘要、详细说明、分类、语言、隐私政策
 6. 确认数据收集：必需无，可选网站内容
@@ -63,7 +63,7 @@
 
 ## 当前阻塞
 
-`1.2.0` 已通过自动筛查并暂定通过，当前 AMO 上架版本为 `1.2.0`。产品页：
+`1.2.1` 已提交名称本地化修复版本。AMO 产品页英文名称为 `AcayRead`，中文名称为 `镜月阅读`。产品页：
 https://addons.mozilla.org/zh-CN/firefox/addon/acayread-镜月阅读/
 
-版本 ID：`6855253`，文件 ID：`5399288`。5 张截图已上传到产品页，源代码包已上传到版本详情。
+`1.2.0` 版本 ID：`6855253`，文件 ID：`5399288`，已通过自动筛查并暂定通过。`1.2.1` 版本 ID：`6855329`，源码包已上传，待审核后自动切换上架版本。5 张截图已上传到产品页。

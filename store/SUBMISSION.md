@@ -4,6 +4,7 @@
 
 | 日期 | 版本 | 提交 | 标签 | Release | 产物状态 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-14 | 1.2.1 | `待发布` | `v1.2.1` | [GitHub Release](https://github.com/mcxen/acayread/releases/tag/v1.2.1) | 名称本地化修复包，待发布核验 |
 | 2026-12-10 | 1.2.0 | `a6dadac` | `v1.2.0` | [GitHub Release](https://github.com/mcxen/acayread/releases/tag/v1.2.0) | 已核验：Chrome ZIP、Firefox XPI、360 / Edge / Opera ZIP、SHA256SUMS |
 
 - GitHub 直接下载已验证：`acayread-1.2.0.zip`，HTTP 200，102,222 字节。
@@ -29,6 +30,12 @@
 - 提交时隐私权规范需勾选“网站内容”，并说明仅用于用户主动启用的 AI 目录；仍需勾选三项 Limited Use 声明。
 - 权限理由需补充 `optional_host_permissions` 的用途。
 
+## 1.2.1 变更
+
+- 新增 `_locales`：英文名称 `AcayRead`，中文名称 `镜月阅读`。
+- Chrome、Firefox、360 构建均打包本地化资源。
+- AMO 产品页已分别修正英文名称 `AcayRead` 与中文名称 `镜月阅读`。
+
 ## 1.2.0 变更
 
 - 构建包：`dist/acayread-1.2.0.zip`，SHA256 `e693818f3536e335611571bdece25e0d4328589d20381f0b86d58f5663bdbe7e`。
@@ -41,7 +48,7 @@
 
 | 平台 | 版本 | 状态 | 备注 |
 | --- | --- | --- | --- |
-| Firefox AMO | 1.2.0 | 已通过自动筛查，暂定通过并上架 | 版本 ID `6855253`，文件 ID `5399288`，源码包已上传 |
+| Firefox AMO | 1.2.1 | 已提交名称本地化修复版本，待审核 | 版本 ID `6855329`，源码包已上传；1.2.0 仍为当前上架版本 |
 | Opera Add-ons | 1.1.0 | 未送审 | 条目 `310310`；图标上传接口 500 |
 | 360 安全浏览器 | 1.1.0 | 未提交 | 需主体实名认证 |
 | Microsoft Edge | 1.1.0 | 未提交 | 当前 Partner Center 账号无 Edge 工作区 |

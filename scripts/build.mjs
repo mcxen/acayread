@@ -20,6 +20,7 @@ execFileSync(
     "-X",
     zipPath,
     "manifest.json",
+    "_locales",
     "src",
     "assets/icons",
     "-x",
